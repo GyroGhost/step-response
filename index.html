@@ -1263,6 +1263,7 @@ self.onmessage = (e) => {
       pRpm: "RPM filter", pRpmOn: (h, min) => h + " harmonics · min " + min + " Hz", pRpmOff: "off",
       pRate: "Logging rate", pRateV: (fs) => fs + " Hz · shows up to " + Math.floor(fs / 2) + " Hz", pRateLow: (fs) => fs + " Hz · too low, noise above " + Math.floor(fs / 2) + " Hz can't be seen",
       pMotor: "Motor frequency", pMotorV: (a, b) => a + "–" + b + " Hz",
+      fDelayH: "Delay",
       pDelay: "Gyro filter delay", pDelayD: "D-term filter delay", pDelayV: (v) => v + " ms", pDelayNoUnf: "needs gyroUnfilt in the log (Betaflight 4.3+)",
       fDelay: (g, d) => "Gyro filters delay the signal about " + g + " ms" + (d != null ? ", D-term filters about " + d + " ms" : "") + " (Roll and Pitch average). Less delay means a sharper, more locked-in quad and less propwash, but more noise reaches the PIDs. Change one filter at a time and compare the two logs.",
       nlFindH: "What the noise says",
@@ -1352,7 +1353,8 @@ self.onmessage = (e) => {
       pRpm: "RPM filter", pRpmOn: (h, min) => "‎" + h + " harmonics · min " + min + " Hz", pRpmOff: "مطفأ",
       pRate: "سرعة التسجيل", pRateV: (fs) => "‎" + fs + " Hz · up to " + Math.floor(fs / 2) + " Hz", pRateLow: (fs) => "‎" + fs + " Hz · منخفضة، لا تظهر الضوضاء فوق " + Math.floor(fs / 2) + " Hz",
       pMotor: "تردد المحركات", pMotorV: (a, b) => "‎" + a + "–" + b + " Hz",
-      pDelay: "Gyro filter delay", pDelayD: "D-term filter delay", pDelayV: (v) => "‎" + v + " ms", pDelayNoUnf: "يحتاج gyroUnfilt في السجل (Betaflight 4.3 أو أحدث)",
+      fDelayH: "التأخير",
+      pDelay: "تأخير فلاتر الجايرو", pDelayD: "تأخير فلاتر الـ D-term", pDelayV: (v) => "‎" + v + " ms", pDelayNoUnf: "يحتاج gyroUnfilt في السجل (Betaflight 4.3 أو أحدث)",
       fDelay: (g, d) => "فلاتر الجايرو تؤخر الإشارة حوالي " + g + " ms" + (d != null ? "، وفلاتر الـ D-term حوالي " + d + " ms" : "") + " (متوسط Roll و Pitch). التأخير الأقل يعني استجابة أسرع وثباتاً أفضل و propwash أقل، لكن تصل ضوضاء أكثر إلى الـ PID. غيّر فلتراً واحداً في كل مرة وقارن السجلين.",
       nlFindH: "ماذا تقول الضوضاء",
       nlFindN: "مبني على أعلى قمة ضوضاء فوق 80 Hz في كل محور. هذه نقطة بداية، فانظر إلى الخرائط أيضاً.",
@@ -1953,7 +1955,7 @@ self.onmessage = (e) => {
       return '<li class="' + cls + '"><b>' + AX[a] + "</b>" + esc(lines.join(" ")) + "</li>";
     }).join("");
     const gAvg = rpAvg(D.gyro), dAvg = rpAvg(D.dterm);
-    const delayLi = gAvg != null ? '<li class="info"><b>Delay</b>' + esc(t("fDelay", gAvg, dAvg)) + "</li>" : "";
+    const delayLi = gAvg != null ? '<li class="info"><b>' + esc(t("fDelayH")) + '</b>' + esc(t("fDelay", gAvg, dAvg)) + "</li>" : "";
     $("nlFind").innerHTML = '<div class="rec"><ul>' + items + delayLi + (r.fs < 1000 ? '<li class="info"><b>Log</b>' + esc(t("fLowRate")) + "</li>" : "") + "</ul></div>";
     if (lang === "ar") $("nlFind").querySelectorAll("li").forEach(markLatin);
     for (let a = 0; a < 3; a++) {
