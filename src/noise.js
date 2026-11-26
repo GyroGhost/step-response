@@ -8,6 +8,9 @@
     refLo: 10, refHi: 50, // band used to line up D-term input and output levels
     peakMinHz: 80,      // ignore the low end (stick moves, propwash) when looking for noise peaks
     harmTol: 0.12,      // a peak within ±12% of a harmonic counts as motor noise
+    delayLoHz: 5, delayHiHz: 50, delayWinS: 0.5, // band used for the delay: where stick moves and real rotation live
+    delayMaxMs: 30,     // longest filter delay we accept
+    delayMinCoh: 0.6,   // below this the two signals don't match well enough to trust the delay
     rangeDb: 45,        // colour range below the top of each pair
   };
 
@@ -158,12 +161,85 @@
 
     const findings = [0, 1, 2].map((a) => findAxis(a, maps, spectra, motorHz, F, fRes, cnt, hasUnf));
 
+    // filter delay: how far the filtered signal trails the unfiltered one
+    const dctx = { i0, i1, N, time, gapThr, fs, fft };
+    const delay = {
+      gyro: [0, 1, 2].map((a) => (hasUnf && sigs.gyroUnf[a] ? lagOf(sigs.gyroUnf[a], log.gyro[a], dctx, false) : null)),
+      // dIn is a backward difference, so it already trails the gyro by half a sample: add it back.
+      // axisD is minus the derivative in Betaflight, so look for the strongest peak of either sign.
+      dterm: [0, 1, 2].map((a) => {
+        if (!dOut[a]) return null;
+        const r = lagOf(dIn[a], dOut[a], dctx, true);
+        if (r) r.ms = +(r.ms + 500 / fs).toFixed(2);
+        return r;
+      }),
+    };
+
     return {
       fs, N, F, fRes, thrBins: TB, counts: cnt, used, skipped,
       maps, motorHz, motorRange,
       info: { hasUnf, hasErpm, motors: erpm.length, poles, rpmH, rpmMin, dLpf, hasD: dOut.map(Boolean), dGain },
-      findings,
+      findings, delay,
     };
+  }
+
+  // Delay of y behind x, from the slope of the cross-spectrum phase at low frequency (group delay),
+  // averaged over gap-free windows. That's the delay a stick move or a real rotation sees.
+  // Returns { ms, coh } or null when there's not enough data or the two signals don't match well.
+  function lagOf(x, y, ctx, anySign) {
+    const { i0, i1, time, gapThr, fs, fft } = ctx;
+    const N = nextPow2(fs * CFG.delayWinS), hop = N >> 1;
+    const xr = new Float64Array(N), xi = new Float64Array(N), yr = new Float64Array(N), yi = new Float64Array(N);
+    const fRes = fs / N;
+    const f0 = Math.max(1, Math.round(CFG.delayLoHz / fRes)), f1 = Math.max(f0 + 2, Math.round(CFG.delayHiHz / fRes));
+    const K = f1 - f0 + 1;
+    const cr = new Float64Array(K), ci = new Float64Array(K), px = new Float64Array(K), py = new Float64Array(K);
+    const win = new Float64Array(N);
+    for (let i = 0; i < N; i++) win[i] = 0.5 - 0.5 * Math.cos((2 * Math.PI * i) / (N - 1));
+    let used = 0;
+    for (let s = i0; s + N <= i1; s += hop) {
+      let gap = false;
+      for (let i = s + 1; i < s + N; i++) if (time[i] - time[i - 1] > gapThr) { gap = true; break; }
+      if (gap) continue;
+      // first differences (same filter on both, so the phase is unchanged): keeps big slow stick moves
+      // from leaking into the band through the window edges
+      for (let i = 0; i < N; i++) {
+        const j = s + i, p = j > i0 ? j - 1 : j;
+        xr[i] = (x[j] - x[p]) * win[i]; yr[i] = (y[j] - y[p]) * win[i]; xi[i] = 0; yi[i] = 0;
+      }
+      fft(xr, xi, false); fft(yr, yi, false);
+      // conj(X) · Y: its phase is minus the delay of y behind x
+      for (let k = 0; k < K; k++) {
+        const f = f0 + k;
+        cr[k] += xr[f] * yr[f] + xi[f] * yi[f]; ci[k] += xr[f] * yi[f] - xi[f] * yr[f];
+        px[k] += xr[f] * xr[f] + xi[f] * xi[f]; py[k] += yr[f] * yr[f] + yi[f] * yi[f];
+      }
+      used++;
+    }
+    if (used < 4) return null;
+    // axisD is minus the derivative in Betaflight: flip it so the phase starts near 0
+    let sr = 0;
+    for (let k = 0; k < K; k++) sr += cr[k];
+    const sign = anySign && sr < 0 ? -1 : 1;
+    // weighted line through the origin: phase = -2π·f·τ, weights = |cross-spectrum|
+    let num = 0, den = 0, cohN = 0, cohD = 0, prev = 0;
+    for (let k = 0; k < K; k++) {
+      const re = cr[k] * sign, im = ci[k] * sign;
+      const mag = Math.hypot(re, im);
+      if (!(mag > 0)) continue;
+      let ph = Math.atan2(im, re);
+      while (ph - prev > Math.PI) ph -= 2 * Math.PI; // unwrap
+      while (ph - prev < -Math.PI) ph += 2 * Math.PI;
+      prev = ph;
+      const w = 2 * Math.PI * (f0 + k) * fRes;
+      num += mag * w * ph; den += mag * w * w;
+      cohN += mag; cohD += Math.sqrt(px[k] * py[k]);
+    }
+    if (!(den > 0) || !(cohD > 0)) return null;
+    const coh = cohN / cohD;
+    const tau = -num / den;
+    if (!(coh >= CFG.delayMinCoh) || tau * 1000 > CFG.delayMaxMs || tau * 1000 < -1) return null;
+    return { ms: +(tau * 1000).toFixed(2), coh: +coh.toFixed(2) };
   }
 
   // Strongest noise peak on an axis: where it sits, whether it follows the motors, how much the filters took off
