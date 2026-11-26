@@ -30,8 +30,11 @@ Two free tools for Betaflight blackbox logs, in one page. Everything runs in you
 - Finds the loudest noise peak above 80 Hz on each axis and tells you if it follows the motors (RPM filter territory) or not (frame, loose parts, props), and how much the filters take off
 - Hover a map to read frequency, throttle, level before / after and the nearest motor harmonic
 - Shows the eRPM, RPM filter and logging rate status, and warns when the logging rate is too low to see high noise
+- **Filter delay**: measures how many ms the gyro filters and the D-term filters delay the signal, per axis, straight from the log. Needs `gyroUnfilt` in the log (Betaflight 4.3+)
 
 Maps use a Hann-windowed FFT over about 0.25 s windows (50% overlap), averaged per 2% throttle. Windows that touch a logging gap are skipped.
+
+Filter delay compares the signal before and after the filters (`gyroUnfilt` vs the filtered gyro, and D-term input vs `axisD`). It takes the cross-spectrum over about 0.5 s windows and fits the slope of its phase between 5 and 50 Hz, where stick moves and real rotation live. That slope is the group delay, so it's the delay your quad actually feels, not the delay at the noise frequencies. Results with low coherence are hidden.
 
 ## How Step Response works
 
