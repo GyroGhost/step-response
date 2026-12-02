@@ -385,7 +385,7 @@
     return avr;
   }
 
-  function metrics(resp, dt) {
+  function metrics(resp, dt, yaw) {
     const n = resp.length;
     const t = (i) => i * dt * 1000;
     // steady state: mean over 200-500 ms
@@ -393,7 +393,9 @@
     for (let i = Math.floor(0.2 / dt); i < n; i++) { ss += resp[i]; c++; }
     ss = c ? ss / c : 1;
     let peak = -Infinity, peakI = 0;
-    for (let i = 0; i < Math.min(n, Math.floor(0.15 / dt)); i++) if (resp[i] > peak) { peak = resp[i]; peakI = i; }
+    // roll/pitch: peak searched before 150 ms only (PIDtoolbox PTstepcalc); yaw is slower, search the full response
+    const peakEnd = yaw ? n : Math.min(n, Math.ceil(0.15 / dt));
+    for (let i = 0; i < peakEnd; i++) if (resp[i] > peak) { peak = resp[i]; peakI = i; }
     const cross = (lvl) => {
       for (let i = 1; i < n; i++) if (resp[i] >= lvl) {
         const f = (lvl - resp[i - 1]) / ((resp[i] - resp[i - 1]) || 1);
@@ -451,8 +453,8 @@
         resp: low && low.mean, sd: low && low.sd, n: low ? low.n : 0,
         respHigh: high && high.mean, sdHigh: high && high.sd, nHigh: high ? high.n : 0,
         dt, windows: low ? low.n : 0, total: maxIn.length,
-        m: low ? metrics(low.mean, dt) : null,
-        mHigh: high ? metrics(high.mean, dt) : null,
+        m: low ? metrics(low.mean, dt, a === 2) : null,
+        mHigh: high ? metrics(high.mean, dt, a === 2) : null,
         ff: log.header.setpointSource === "setpoint" ? ffAxis(eq.input[a], eq.gyro[a], eq.dt, eq.bad, eq.pterm && eq.pterm[a], eq.fterm && eq.fterm[a], eq.ground) : { verdict: "noSetpoint" },
       });
     }
