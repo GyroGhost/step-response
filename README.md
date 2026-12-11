@@ -1,12 +1,14 @@
-# GyroGhost Step Response & Noise Lab
+# GyroGhost Step Response, Noise Lab & Setup Check
 
-Two free tools for Betaflight blackbox logs, in one page. Everything runs in your browser, so your logs never leave your device.
+Three free Betaflight tools in one page. Everything runs in your browser, so your logs never leave your device.
 
 - **Step Response** – see how your quad reacts to stick input and whether your PIDs are tuned.
 - **Noise Lab** – see where your noise comes from and whether your filters are catching it.
+- **Setup Check** – paste your `diff all` and catch setup mistakes before the first flight.
 
 **Open Step Response:** https://gyroghost.github.io/step-response/
 **Open Noise Lab:** https://gyroghost.github.io/step-response/#noise-lab
+**Open Setup Check:** https://gyroghost.github.io/step-response/#setup-check
 
 ## What it does
 
@@ -36,6 +38,21 @@ Maps use a Hann-windowed FFT over about 0.25 s windows (50% overlap), averaged p
 
 Filter delay compares the signal before and after the filters (`gyroUnfilt` vs the filtered gyro, and D-term input vs `axisD`). It takes the cross-spectrum over about 0.5 s windows and fits the slope of its phase between 5 and 50 Hz, where stick moves and real rotation live. That slope is the group delay, so it's the delay your quad actually feels, not the delay at the noise frequencies. Results with low coherence are hidden.
 
+## Setup Check
+
+Paste the output of `diff all` from the Betaflight CLI (or drop a saved `.txt`). It reads the text only, no flight controller connection, and flags:
+
+- No ARM switch, ARM always on, or ARM not on AUX1 with an ExpressLRS (CRSF) receiver
+- Risky modes sharing the ARM switch position (Beeper, Failsafe, GPS Rescue, Paralyze, Turtle, Pit mode, Blackbox erase)
+- No Serial RX port, GPS Rescue without a GPS port, long failsafe delay
+- No Beeper or Turtle mode, old or disabled motor protocol, Bidirectional DShot / RPM filter and `motor_poles`
+- `MOTOR_STOP` on, Runaway Takeoff Prevention off
+- Angle / Horizon without a calibrated accelerometer
+- No battery voltage or Link Quality on the OSD, Blackbox off
+- Old firmware
+
+Settings missing from a diff are Betaflight defaults, so a few checks can only say "check it". A hand checklist (props off, motor direction, receiver, failsafe test) sits under the results. Mode IDs and serial function bits come from the Betaflight source (`msp_box.c`, `serial.h`).
+
 ## How Step Response works
 
 The step response is estimated with Wiener deconvolution over 1 s windows of setpoint and gyro, the same method as [Plasmatree's PID-Analyzer](https://github.com/Plasmatree/PID-Analyzer). Windows with almost no stick input (< 20°/s) or a response that never settles near 1 are dropped. The curve is the mean of the windows that are left, and the shaded band is ±1 standard deviation, like PIDtoolbox. N is the number of windows used.
@@ -62,6 +79,7 @@ npm run build          # writes index.html
 
 - `src/page.src.html` – page, styles and UI
 - `src/core.js` – log loading and step response math
+- `src/check.js` – Setup Check (diff all parser and checks)
 - `src/noise.js` – Noise Lab maps, eRPM harmonics and findings
 - `src/example.json` – the example curves shown on first load
 
