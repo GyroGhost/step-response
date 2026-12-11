@@ -8,7 +8,7 @@
   --bg: #0d1014; --panel: #151a20; --panel-2: #1b2129; --line: #2a323c; --grid: #222a33;
   --fg: #e6eaef; --muted: #8b96a3; --accent: #e5383b; --accent-soft: rgba(229,56,59,.14);
   --good: #3fb68b; --warn: #e3a33b; --bad: #e5383b;
-  --step: #e5383b; --noise: #9b7bff; --noise-soft: rgba(155,123,255,.16); --harm: #ff4d5a;
+  --step: #e5383b; --noise: #9b7bff; --noise-soft: rgba(155,123,255,.16); --check: #2ec4b6; --check-soft: rgba(46,196,182,.14); --harm: #ff4d5a;
   --f-display: "Chakra Petch", "IBM Plex Sans Arabic", "Segoe UI", system-ui, sans-serif;
   --f-body: "IBM Plex Sans", "IBM Plex Sans Arabic", "Segoe UI", system-ui, sans-serif;
   --f-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
@@ -18,14 +18,15 @@
   --bg: #f3f5f7; --panel: #ffffff; --panel-2: #eef1f4; --line: #d6dce3; --grid: #e7ebef;
   --fg: #141a21; --muted: #5d6874; --accent: #c8262a; --accent-soft: rgba(200,38,42,.09);
   --good: #1f8a63; --warn: #a96d0c; --bad: #c8262a; color-scheme: light;
-  --step: #c8262a; --noise: #6a46d6; --noise-soft: rgba(106,70,214,.10); --harm: #e0202f; } }
+  --step: #c8262a; --noise: #6a46d6; --noise-soft: rgba(106,70,214,.10); --check: #0f8f84; --check-soft: rgba(15,143,132,.10); --harm: #e0202f; } }
 :root[data-theme="light"] {
   --bg: #f3f5f7; --panel: #ffffff; --panel-2: #eef1f4; --line: #d6dce3; --grid: #e7ebef;
   --fg: #141a21; --muted: #5d6874; --accent: #c8262a; --accent-soft: rgba(200,38,42,.09);
   --good: #1f8a63; --warn: #a96d0c; --bad: #c8262a; color-scheme: light;
-  --step: #c8262a; --noise: #6a46d6; --noise-soft: rgba(106,70,214,.10); --harm: #e0202f; }
-/* each tool has its own colour: Step Response red, Noise Lab purple */
+  --step: #c8262a; --noise: #6a46d6; --noise-soft: rgba(106,70,214,.10); --check: #0f8f84; --check-soft: rgba(15,143,132,.10); --harm: #e0202f; }
+/* each tool has its own colour: Step Response red, Noise Lab purple, Setup Check teal */
 .wrap.tab-noise { --accent: var(--noise); --accent-soft: var(--noise-soft); }
+.wrap.tab-check { --accent: var(--check); --accent-soft: var(--check-soft); }
 
 * { box-sizing: border-box; }
 body { background: var(--bg); color: var(--fg); font: 14px/1.5 var(--f-body); }
@@ -151,14 +152,14 @@ footer a { color: var(--fg); }
 .example-banner b { color: var(--fg); }
 @media (max-width: 600px) { .scope canvas { height: 260px; } }
 
-/* tool switcher: two cards under the header, each with a one-line English description */
-.tools { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; margin-top: 16px; }
+/* tool switcher: three cards under the header, each with a one-line English description */
+.tools { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 10px; margin-top: 16px; }
 .tools a { display: block; text-decoration: none; color: var(--muted); background: var(--panel); border: 1px solid var(--line);
   border-radius: 10px; padding: 10px 14px; direction: ltr; text-align: left; }
 .tools a b { display: block; font: 700 15px var(--f-display); letter-spacing: .06em; text-transform: uppercase; color: var(--fg); }
 .tools a small { display: block; font-size: 12.5px; line-height: 1.4; margin-top: 2px; }
 .tools a:hover { border-color: var(--muted); }
-.tools a[data-tab="step"] { --tc: var(--step); } .tools a[data-tab="noise"] { --tc: var(--noise); }
+.tools a[data-tab="step"] { --tc: var(--step); } .tools a[data-tab="noise"] { --tc: var(--noise); } .tools a[data-tab="check"] { --tc: var(--check); }
 .tools a b::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 2px; background: var(--tc); margin-right: 8px; vertical-align: 1px; }
 .tools a[aria-current="page"] { border-color: var(--tc); box-shadow: inset 0 -3px 0 var(--tc); }
 .tools a[aria-current="page"] b { color: var(--tc); }
@@ -193,6 +194,36 @@ footer a { color: var(--fg); }
 .nl-legend .line { display: inline-block; width: 22px; height: 0; border-top: 2.5px solid var(--harm); vertical-align: middle; margin-inline-end: 6px; }
 .nl-empty { background: var(--panel); border: 1px dashed var(--line); border-radius: 10px; padding: 26px 18px; text-align: center; color: var(--muted); margin-top: 12px; }
 .nl-empty b { display: block; color: var(--fg); font: 600 15px var(--f-display); margin-bottom: 4px; }
+/* Setup Check */
+.bench[hidden], .ck[hidden] { display: none; }
+.ck { display: grid; grid-template-columns: 380px minmax(0,1fr); gap: 20px; margin-top: 20px; align-items: start; }
+@media (max-width: 900px) { .ck { grid-template-columns: minmax(0,1fr); } }
+.ck-in { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.ck-in textarea { width: 100%; min-height: 360px; resize: vertical; background: var(--panel); color: var(--fg); border: 1.5px dashed var(--line);
+  border-radius: 10px; padding: 12px; font: 12px/1.5 var(--f-mono); direction: ltr; text-align: left; tab-size: 2; }
+.ck-in textarea.over { border-color: var(--accent); background: var(--accent-soft); }
+.ck-in textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ck-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+.ck-how { font-size: 13px; color: var(--muted); margin: 0; }
+.ck-how code, .ck-item code { font: 12px var(--f-mono); background: var(--panel-2); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--fg); unicode-bidi: isolate; direction: ltr; }
+.ck-sum { display: flex; flex-wrap: wrap; gap: 8px; }
+.ck-sum .pill { font: 600 12px var(--f-display); letter-spacing: .06em; text-transform: uppercase; border: 1px solid var(--line); background: var(--panel); border-radius: 8px; padding: 6px 12px; color: var(--muted); }
+.ck-sum .pill b { font-size: 15px; margin-inline-end: 6px; color: var(--fg); }
+.ck-sum .pill.bad b { color: var(--bad); } .ck-sum .pill.warn b { color: var(--warn); } .ck-sum .pill.good b { color: var(--good); }
+.ck-list { display: grid; gap: 8px; margin-top: 12px; }
+.ck-item { display: grid; grid-template-columns: 74px minmax(0,1fr); gap: 12px; align-items: start; background: var(--panel); border: 1px solid var(--line);
+  border-inline-start: 4px solid var(--lc, var(--line)); border-radius: 10px; padding: 10px 14px; font-size: 13.5px; }
+.ck-item .tag { font: 700 11px var(--f-display); letter-spacing: .08em; text-transform: uppercase; color: var(--lc, var(--muted)); padding-top: 2px; }
+.ck-item.bad { --lc: var(--bad); } .ck-item.warn { --lc: var(--warn); } .ck-item.good { --lc: var(--good); } .ck-item.info { --lc: var(--muted); }
+.ck-item.good .msg, .ck-item.info .msg { color: var(--muted); }
+.ck-item em, .ck-manual em, .ck-how em, .ck-preset em { font-style: normal; font-weight: 600; color: var(--accent); unicode-bidi: isolate; }
+.ck-manual { margin-top: 22px; }
+.ck-manual ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
+.ck-manual label { display: flex; gap: 10px; align-items: flex-start; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; font-size: 13.5px; cursor: pointer; }
+.ck-manual input { accent-color: var(--accent); margin-top: 3px; flex: none; }
+.ck-manual input:checked + span { color: var(--muted); text-decoration: line-through; }
+.ck-preset { margin-top: 14px; font-size: 13px; color: var(--muted); background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; }
+.ck-preset a { color: var(--accent); }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 
@@ -215,9 +246,10 @@ footer a { color: var(--fg); }
   <nav class="tools" aria-label="Tools">
     <a href="#step-response" data-tab="step"><b>Step Response</b><small>See how your quad reacts to stick input and whether your PIDs are tuned.</small></a>
     <a href="#noise-lab" data-tab="noise"><b>Noise Lab</b><small>See where your noise comes from and whether your filters are catching it.</small></a>
+    <a href="#setup-check" data-tab="check"><b>Setup Check</b><small>Paste your diff all and catch setup mistakes before the first flight.</small></a>
   </nav>
 
-  <div class="bench">
+  <div class="bench" id="bench">
     <aside class="rack">
       <div class="drop" id="drop" role="button" tabindex="0" aria-label="Drop blackbox logs here">
         <strong data-i18n="dropT"></strong>
@@ -321,6 +353,32 @@ footer a { color: var(--fg); }
     </main>
   </div>
 
+  <section class="ck" id="checkView" hidden>
+    <div class="ck-in">
+      <p class="ck-how" data-i18n-html="ckHow"></p>
+      <textarea id="ckText" spellcheck="false" autocomplete="off" aria-label="Betaflight diff all" placeholder="# diff all&#10;# version&#10;# Betaflight / ..."></textarea>
+      <div class="ck-btns">
+        <button class="btn primary" id="ckRun" type="button" data-i18n="ckRun"></button>
+        <button class="btn" id="ckOpen" type="button" data-i18n="ckOpen"></button>
+        <button class="btn" id="ckEx" type="button" data-i18n="ckEx"></button>
+        <button class="btn" id="ckClear" type="button" data-i18n="ckClear"></button>
+        <input type="file" id="ckFile" accept=".txt,text/plain" hidden>
+      </div>
+      <div class="status" id="ckStatus" aria-live="polite"></div>
+    </div>
+    <div style="min-width:0">
+      <div class="ck-sum" id="ckSum"></div>
+      <div class="nl-empty" id="ckEmpty" data-i18n-html="ckEmpty"></div>
+      <div class="ck-list" id="ckList"></div>
+      <p class="note" id="ckNote" data-i18n="ckNote" hidden></p>
+      <div class="ck-manual">
+        <h3 data-i18n="ckManH"></h3>
+        <ul id="ckMan"></ul>
+      </div>
+      <div class="ck-preset" data-i18n-html="ckPreset"></div>
+    </div>
+  </section>
+
   <footer><span id="footerTxt" data-i18n="footer"></span> · <a href="https://github.com/GyroGhost/step-response" target="_blank" rel="noopener">GitHub</a></footer>
 </div>
 
@@ -367,6 +425,7 @@ self.onmessage = (e) => {
 </script>
 <script type="application/json" id="example">/*EXAMPLE*/</script>
 <script>
+/*CHECK*/
 (function () {
   "use strict";
   const PALETTE = ["#e5383b", "#4ea8de", "#f2c14e", "#5fd39a", "#c77dff", "#ff8c42", "#9aa5b1", "#ff5d8f"];
@@ -462,6 +521,71 @@ self.onmessage = (e) => {
       nlH3t: "Left vs right", nlH3: "The right map is what the PID loop actually gets. The darker it is next to the left one, the more the filters are removing.",
       nlH4t: "Bright at the far left", nlH4: "Below about 100 Hz is mostly stick moves and propwash, not filter noise. Don't try to fix it with filters.",
       footerNoise: "Noise maps: Hann-windowed FFT over about 0.25 s windows, averaged per 2% throttle. Motor frequency = eRPM × 100 / 60 / (motor poles / 2), same as Betaflight. Filter delay: slope of the phase between the signal before and after the filters at 5–50 Hz, where stick moves and real rotation live. Idea inspired by nerdCopter's blackbox_analyzer. Log decoding uses the Betaflight Blackbox Explorer parser (GPL-3.0).",
+      // Setup Check
+      taglineCheck: "Paste your Betaflight diff all and catch common setup mistakes before the first flight. Runs in your browser — nothing is sent anywhere.",
+      footerCheck: "Setup Check only reads the text you paste. Settings that are missing from a diff are Betaflight defaults, so a few checks can only say “check it”. It doesn't replace testing on the bench with props off.",
+      ckHow: "In Betaflight Configurator open the <b>CLI</b> tab, type <code>diff all</code>, press Enter, copy the whole output and paste it here. You can also drop a saved <code>.txt</code> file.",
+      ckRun: "Check", ckOpen: "Open .txt", ckEx: "Example", ckClear: "Clear",
+      ckEmpty: "<b>Nothing checked yet</b>Paste a diff all on the left, or press Example to see how it works.",
+      ckNote: "Rough starting points, not rules. Fix the problems first, then go through the list below by hand.",
+      ckBad: "Problems", ckWarn: "Check", ckGood: "OK", ckInfo: "Info",
+      lvBad: "Problem", lvWarn: "Check", lvGood: "OK", lvInfo: "Info",
+      ckLoaded: (f) => "Loaded " + f, ckEmptyText: "Paste a diff all first.", ckExLoaded: "Example loaded: a 5 inch build with a few common mistakes.",
+      ckManH: "Before the first flight — check by hand",
+      ckMan: [
+        "Props OFF for everything on the bench.",
+        "First battery through a smoke stopper.",
+        "Motors tab: each motor spins in the right place and the right direction (match the picture).",
+        "Receiver tab: every stick moves the right bar, and every switch moves its AUX bar.",
+        "Modes tab: flip the ARM switch and check the ARM bar turns on.",
+        "Failsafe test, props off: arm, turn the radio off — the motors must stop and the OSD must show failsafe.",
+        "Battery voltage on the OSD matches a voltage checker.",
+      ],
+      ckPreset: "New pilot? Start from the <a href=\"https://github.com/GyroGhost/gyroghost-presets\" target=\"_blank\" rel=\"noopener\">GyroGhost safe-start presets</a> (5 inch and Whoop), then run this check again.",
+      cOther: (x) => "This looks like a " + x + " config. Setup Check only reads Betaflight.",
+      cNotDiff: "This doesn't look like a Betaflight diff all. In the CLI type diff all and paste the whole output.",
+      cFw: (v, b) => "Betaflight " + v + " on " + b + ".",
+      cFwOld: (v) => "Betaflight " + v + " is old. Update to a current release (4.5 or newer) — many safety and filter fixes since.",
+      cNoVer: "Couldn't find the version line. Paste the full diff all output, including the first lines.",
+      cNoArm: "No ARM switch. In Modes add ARM on a switch, then save.",
+      cArmAlways: (ch) => "ARM covers the whole range on " + ch + ", so it is always on. Set a range that matches one switch position only.",
+      cArm: (ch, r) => "ARM on " + ch + ", range " + r + ".",
+      cArmElrs: (ch) => "ExpressLRS (CRSF) receiver, but ARM is on " + ch + ". ELRS expects ARM on AUX1 (CH5): move it there, and put your arm switch on CH5 in the radio.",
+      cOverlap: (m, ch) => m + " turns on together with ARM on " + ch + ". Move it to its own switch or position.",
+      cParalyze: "PARALYZE mode is set. If it turns on by mistake the quad stays locked until you unplug the battery. Remove it unless you really need it.",
+      cRx: (port, prov) => "Receiver on " + port + (prov ? " (" + prov + ")" : "") + ".",
+      cRxSpi: (pr) => "Built-in SPI receiver: " + pr + ".",
+      cNoRx: "No UART has Serial RX turned on. Turn it on for your receiver's UART in the Ports tab.",
+      cRxUnknown: "No Serial RX port in this diff. It may be the board default — check the Ports tab, and check the Receiver tab bars move with your sticks.",
+      cRescueNoGps: "Failsafe is set to GPS Rescue but no UART has GPS on. Without GPS it can't come home — add the GPS port or use DROP.",
+      cFsRescue: (port) => "Failsafe uses GPS Rescue (GPS on " + port + "). Test it in a safe open place before you trust it.",
+      cFsLand: "Failsafe is AUTO-LAND: the quad holds level and lowers throttle slowly. Test it with props off first.",
+      cFsDrop: "Failsafe is DROP (default): the motors stop after signal loss. The safest choice for beginners.",
+      cFsDelay: (s) => "Failsafe waits " + s + " s before it acts. A long delay lets the quad fly away — the default is 1.5 s.",
+      cBeeper: (ch) => "BEEPER on " + ch + ", useful to find the quad in grass.",
+      cNoBeeper: "No BEEPER switch. Add one in Modes so you can find the quad after a crash.",
+      cTurtle: (ch) => "Turtle mode (FLIP OVER AFTER CRASH) on " + ch + ".",
+      cTurtleNoDshot: (pr) => "Turtle mode is set but the motors use " + pr + ". Turtle mode only works with DShot.",
+      cNoTurtle: "No Turtle mode. Add FLIP OVER AFTER CRASH on a switch to flip the quad back after a crash.",
+      cProtoOff: "Motor protocol is DISABLED, so the motors won't spin. Set DShot300 or DShot600 in Motors.",
+      cBrushed: "Brushed motors (BRUSHED). Fine for brushed whoops.",
+      cProtoOld: (pr) => "Motor protocol " + pr + " is an old analog protocol. Use DShot300 or DShot600 unless your ESC can't.",
+      cProto: (pr) => "Motor protocol " + pr + ".",
+      cBidir: (n) => "Bidirectional DShot is on, so the RPM filter works. motor_poles = " + n + ": count the magnets in your motor bell to be sure (most 5 inch motors have 14, many small whoop motors have 12).",
+      cNoBidir: "Bidirectional DShot is off. If your ESC supports it (BLHeli_32, AM32, Bluejay), turn it on for the RPM filter. Noise Lab also needs it for the motor lines.",
+      cMotorStop: "MOTOR_STOP is on: the motors don't spin when armed, so it's easy to forget the quad is armed. Turn it off — idle spin is a clear warning.",
+      cRunaway: "Runaway Takeoff Prevention is off. Turn it back on unless you know why it's off.",
+      cAccOff: (m) => m + " is on a switch but the accelerometer is off (acc_hardware = NONE). Self-level won't work.",
+      cAccCal: (m) => m + " on a switch, and the accelerometer is calibrated.",
+      cAccNoCal: (m) => m + " is on a switch but the accelerometer isn't calibrated. Put the quad on a flat surface, press Calibrate Accelerometer in the Setup tab, then save.",
+      cNoAngle: "No ANGLE or HORIZON mode. Beginners: put ANGLE on a switch so you can level out when you lose orientation.",
+      cOsdBat: "Battery voltage is on the OSD.",
+      cOsdNoBat: "Battery voltage isn't on the OSD. Add Average cell voltage so you know when to land.",
+      cOsdLink: "Link Quality / RSSI is on the OSD.",
+      cOsdNoLink: "No Link Quality or RSSI on the OSD. Add it so you see the signal getting weak before failsafe.",
+      cNoOsd: "No OSD elements turned on. If your goggles show OSD, add at least battery voltage and Link Quality.",
+      cNoBb: "Blackbox is off. Turn it on to use Step Response and Noise Lab.",
+      cBb: (d) => "Blackbox on " + d + ", ready for Step Response and Noise Lab.",
       roFreq: "Freq", roThr: "Throttle", roBefore: "Before", roAfter: "After", roCut: "Cut", roHarm: (h) => "≈ " + h + "× motor",
 
     },
@@ -552,6 +676,71 @@ self.onmessage = (e) => {
       nlH3t: "اليسار مقابل اليمين", nlH3: "الخريطة اليمنى هي ما يصل فعلاً إلى الـ PID. كلما كانت أغمق من اليسرى، كانت الفلاتر تزيل أكثر.",
       nlH4t: "لون فاتح في أقصى اليسار", nlH4: "ما تحت 100 Hz تقريباً سببه حركة العصا والـ propwash، وليس ضوضاء تحتاج فلاتر. لا تحاول إصلاحه بالفلاتر.",
       footerNoise: "خرائط الضوضاء: FFT مع نافذة Hann على مقاطع مدة كل منها 0.25 ثانية تقريباً، بمتوسط لكل 2% من الـ Throttle. تردد المحرك = eRPM × 100 ÷ 60 ÷ (عدد الأقطاب ÷ 2)، بنفس طريقة Betaflight. تأخير الفلاتر يُحسب من ميل فرق الطور بين الإشارة قبل الفلاتر وبعدها في المدى 5–50 Hz، حيث توجد حركات العصا والدوران الحقيقي. الفكرة مستوحاة من أداة blackbox_analyzer من nerdCopter. قراءة الملفات تتم بكود Blackbox Explorer برخصة GPL-3.0.",
+      // Setup Check
+      taglineCheck: "الصق ناتج diff all من Betaflight واكتشف أخطاء الإعداد الشائعة قبل أول طيران. تعمل داخل المتصفح، ولا يُرسل شيء خارج جهازك.",
+      footerCheck: "الأداة تقرأ النص الذي تلصقه فقط. الإعدادات غير الموجودة في الـ diff هي القيم الافتراضية في Betaflight، لذلك بعض الفحوصات تقول فقط «راجعها». الأداة لا تغني عن التجربة على الطاولة بدون مراوح.",
+      ckHow: "في Betaflight Configurator افتح تبويب <b>CLI</b>، واكتب <code>diff all</code> واضغط Enter، ثم انسخ الناتج كاملاً والصقه هنا. يمكنك أيضاً سحب ملف <code>.txt</code> محفوظ إلى هنا.",
+      ckRun: "افحص", ckOpen: "فتح ملف txt", ckEx: "مثال", ckClear: "مسح",
+      ckEmpty: "<b>لم يتم الفحص بعد</b>الصق ناتج diff all في الخانة، أو اضغط «مثال» لترى طريقة العمل.",
+      ckNote: "هذه نقاط بداية وليست قواعد. أصلح المشاكل أولاً، ثم راجع القائمة التالية بنفسك.",
+      ckBad: "مشاكل", ckWarn: "راجعها", ckGood: "سليم", ckInfo: "معلومة",
+      lvBad: "مشكلة", lvWarn: "راجعها", lvGood: "سليم", lvInfo: "معلومة",
+      ckLoaded: (f) => "تم فتح " + f, ckEmptyText: "الصق ناتج diff all أولاً.", ckExLoaded: "تم تحميل المثال: درون 5 إنش فيه بعض الأخطاء الشائعة.",
+      ckManH: "قبل أول طيران — افحصها بنفسك",
+      ckMan: [
+        "انزع المراوح في كل التجارب على الطاولة.",
+        "أول توصيل للبطارية يكون عن طريق Smoke Stopper.",
+        "تبويب Motors: كل محرك يدور في مكانه الصحيح وباتجاهه الصحيح (طابقه مع الصورة).",
+        "تبويب Receiver: كل عصا تحرك الشريط الصحيح، وكل مفتاح يحرك شريط الـ AUX الخاص به.",
+        "تبويب Modes: حرّك مفتاح الـ ARM وتأكد أن شريط الـ ARM يشتغل.",
+        "اختبار الـ Failsafe بدون مراوح: شغّل الدرون ثم أطفئ الريموت، يجب أن تتوقف المحركات وتظهر كلمة failsafe في الـ OSD.",
+        "جهد البطارية في الـ OSD يطابق جهاز قياس البطارية.",
+      ],
+      ckPreset: "طيار جديد؟ ابدأ من <a href=\"https://github.com/GyroGhost/gyroghost-presets\" target=\"_blank\" rel=\"noopener\">الإعدادات المسبقة من GyroGhost للبداية الآمنة</a> (5 إنش و Whoop)، ثم أعد الفحص هنا.",
+      cOther: (x) => "هذا الملف من " + x + ". الأداة تقرأ ملفات Betaflight فقط.",
+      cNotDiff: "هذا النص ليس ناتج diff all من Betaflight. اكتب diff all في الـ CLI والصق الناتج كاملاً.",
+      cFw: (v, b) => "Betaflight " + v + " على اللوحة " + b + ".",
+      cFwOld: (v) => "نسخة Betaflight " + v + " قديمة. حدّثها لنسخة حديثة (4.5 أو أحدث)، فيها إصلاحات كثيرة للأمان والفلاتر.",
+      cNoVer: "لم أجد سطر النسخة. الصق ناتج diff all كاملاً مع الأسطر الأولى.",
+      cNoArm: "لا يوجد مفتاح ARM. أضف ARM على مفتاح من تبويب Modes ثم احفظ.",
+      cArmAlways: (ch) => "مدى الـ ARM يغطي كامل حركة " + ch + "، يعني أنه شغال دائماً. اجعل المدى على وضعية واحدة فقط من المفتاح.",
+      cArm: (ch, r) => "الـ ARM على " + ch + "، والمدى " + r + ".",
+      cArmElrs: (ch) => "الريسيفر ExpressLRS (CRSF)، لكن الـ ARM على " + ch + ". نظام ELRS يتوقع الـ ARM على AUX1 (CH5)، فانقله إليه واجعل مفتاح التشغيل على CH5 في الريموت.",
+      cOverlap: (m, ch) => "الوضع " + m + " يشتغل مع الـ ARM على " + ch + ". انقله إلى مفتاح أو وضعية خاصة به.",
+      cParalyze: "وضع PARALYZE مضاف. إذا اشتغل بالخطأ يبقى الدرون مقفلاً حتى تفصل البطارية. احذفه إذا لم تكن تحتاجه.",
+      cRx: (port, prov) => "الريسيفر على " + port + (prov ? " (" + prov + ")" : "") + ".",
+      cRxSpi: (pr) => "ريسيفر مدمج SPI: " + pr + ".",
+      cNoRx: "لا يوجد UART مفعّل عليه Serial RX. فعّله على منفذ الريسيفر من تبويب Ports.",
+      cRxUnknown: "لا يوجد منفذ Serial RX في هذا الـ diff. قد يكون الإعداد الافتراضي للوحة، فراجع تبويب Ports وتأكد أن أشرطة تبويب Receiver تتحرك مع العصي.",
+      cRescueNoGps: "الـ Failsafe مضبوط على GPS Rescue لكن لا يوجد UART مفعّل عليه GPS. بدون GPS لن يرجع الدرون، فأضف منفذ الـ GPS أو استخدم DROP.",
+      cFsRescue: (port) => "الـ Failsafe يستخدم GPS Rescue (الـ GPS على " + port + "). جرّبه في مكان مفتوح وآمن قبل أن تعتمد عليه.",
+      cFsLand: "الـ Failsafe على AUTO-LAND: الدرون يثبت ويخفض الـ Throttle ببطء. جرّبه بدون مراوح أولاً.",
+      cFsDrop: "الـ Failsafe على DROP (الافتراضي): المحركات تتوقف بعد انقطاع الإشارة. هذا الخيار الأكثر أماناً للمبتدئين.",
+      cFsDelay: (s) => "الـ Failsafe ينتظر " + s + " ثانية قبل أن يعمل. التأخير الطويل قد يجعل الدرون يطير بعيداً، والقيمة الافتراضية 1.5 ثانية.",
+      cBeeper: (ch) => "الـ BEEPER على " + ch + "، مفيد للعثور على الدرون في العشب.",
+      cNoBeeper: "لا يوجد مفتاح BEEPER. أضفه من تبويب Modes لتجد الدرون بعد السقوط.",
+      cTurtle: (ch) => "وضع Turtle (FLIP OVER AFTER CRASH) على " + ch + ".",
+      cTurtleNoDshot: (pr) => "وضع Turtle مضاف لكن المحركات تستخدم " + pr + ". وضع Turtle يعمل فقط مع DShot.",
+      cNoTurtle: "لا يوجد وضع Turtle. أضف FLIP OVER AFTER CRASH على مفتاح لتقلب الدرون بعد السقوط.",
+      cProtoOff: "بروتوكول المحركات DISABLED، لذلك لن تدور المحركات. اختر DShot300 أو DShot600 من تبويب Motors.",
+      cBrushed: "محركات Brushed. مناسب لدرونات Whoop ذات المحركات Brushed.",
+      cProtoOld: (pr) => "بروتوكول المحركات " + pr + " بروتوكول قديم. استخدم DShot300 أو DShot600 إلا إذا كان الـ ESC لا يدعمه.",
+      cProto: (pr) => "بروتوكول المحركات " + pr + ".",
+      cBidir: (n) => "الـ Bidirectional DShot مفعّل، يعني أن الـ RPM filter يعمل. قيمة motor_poles = " + n + ": عُدّ المغناطيسات داخل المحرك لتتأكد (أغلب محركات 5 إنش فيها 14، وكثير من محركات الـ Whoop الصغيرة فيها 12).",
+      cNoBidir: "الـ Bidirectional DShot مطفأ. إذا كان الـ ESC يدعمه (BLHeli_32 أو AM32 أو Bluejay) فعّله ليعمل الـ RPM filter. أداة Noise Lab تحتاجه أيضاً لخطوط المحركات.",
+      cMotorStop: "خاصية MOTOR_STOP مفعّلة: المحركات لا تدور بعد التشغيل، فمن السهل أن تنسى أن الدرون شغّال. أطفئها، فدوران المحركات بعد التشغيل تنبيه واضح.",
+      cRunaway: "خاصية Runaway Takeoff Prevention مطفأة. فعّلها إلا إذا كنت تعرف سبب إطفائها.",
+      cAccOff: (m) => "الوضع " + m + " على مفتاح لكن الـ Accelerometer مطفأ (acc_hardware = NONE). التوازن الذاتي لن يعمل.",
+      cAccCal: (m) => "الوضع " + m + " على مفتاح، والـ Accelerometer معايَر.",
+      cAccNoCal: (m) => "الوضع " + m + " على مفتاح لكن الـ Accelerometer غير معايَر. ضع الدرون على سطح مستوٍ، واضغط Calibrate Accelerometer في تبويب Setup، ثم احفظ.",
+      cNoAngle: "لا يوجد وضع ANGLE أو HORIZON. للمبتدئين: ضع ANGLE على مفتاح لتعدل الدرون إذا فقدت السيطرة.",
+      cOsdBat: "جهد البطارية ظاهر في الـ OSD.",
+      cOsdNoBat: "جهد البطارية غير ظاهر في الـ OSD. أضف Average cell voltage لتعرف متى تهبط.",
+      cOsdLink: "الـ Link Quality أو الـ RSSI ظاهر في الـ OSD.",
+      cOsdNoLink: "الـ Link Quality أو الـ RSSI غير ظاهر في الـ OSD. أضفه لترى ضعف الإشارة قبل الـ Failsafe.",
+      cNoOsd: "لا توجد عناصر OSD مفعّلة. إذا كانت النظارة تعرض الـ OSD، أضف على الأقل جهد البطارية والـ Link Quality.",
+      cNoBb: "الـ Blackbox مطفأ. فعّله لتستخدم Step Response و Noise Lab.",
+      cBb: (d) => "الـ Blackbox على " + d + "، جاهز لـ Step Response و Noise Lab.",
       roFreq: "Freq", roThr: "Throttle", roBefore: "Before", roAfter: "After", roCut: "Cut", roHarm: (h) => "≈ " + h + "× motor",
 
     },
@@ -565,13 +754,13 @@ self.onmessage = (e) => {
     document.querySelectorAll("[data-i18n]").forEach((el) => { el.textContent = t(el.dataset.i18n); });
     document.querySelectorAll("[data-i18n-html]").forEach((el) => { el.innerHTML = t(el.dataset.i18nHtml); });
     const b = document.getElementById("langBtn"); b.textContent = t("lang"); b.lang = lang === "ar" ? "en" : "ar";
-    if (lang === "ar") w.querySelectorAll(".note, .howto div, .example-banner, footer > span, .drop small").forEach(markLatin);
+    if (lang === "ar") w.querySelectorAll(".note, .howto div, .example-banner, footer > span, .drop small, .ck-how, .ck-preset").forEach(markLatin);
   }
   // Arabic explanations: colour every English term red and isolate it, so mixed RTL/LTR text stays in order
   const LATIN = /(?:\d+(?:\.\d+)?)?[A-Za-z][A-Za-z0-9_]*(?:[-/+.][A-Za-z0-9_]+)*(?:\s+[A-Za-z][A-Za-z0-9_]*(?:[-/+.][A-Za-z0-9_]+)*)*/g;
   function markLatin(root) {
     const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), nodes = [];
-    while (walk.nextNode()) { const n = walk.currentNode; if (!n.parentElement.closest("em, a, .rec b")) nodes.push(n); }
+    while (walk.nextNode()) { const n = walk.currentNode; if (!n.parentElement.closest("em, a, code, .rec b")) nodes.push(n); }
     nodes.forEach((n) => {
       const txt = n.nodeValue; LATIN.lastIndex = 0;
       if (!LATIN.test(txt)) return;
@@ -1176,25 +1365,79 @@ self.onmessage = (e) => {
   });
   $("harmChk").onchange = (e) => { nl.harm = e.target.checked; drawNoise(); };
 
+  // ---------- Setup Check (#setup-check) ----------
+  const ck = { res: null, done: [] };
+  function ckSetStatus(msg, err) { const s = $("ckStatus"); s.textContent = msg || ""; s.classList.toggle("err", !!err); }
+  function runCheck() {
+    const txt = $("ckText").value;
+    if (!txt.trim()) { ck.res = null; ckSetStatus(t("ckEmptyText"), true); renderCheck(); return; }
+    ckSetStatus(""); ck.res = GGCheck.run(txt); renderCheck();
+  }
+  function ckReadFile(f) {
+    f.text().then((s) => { $("ckText").value = s; ckSetStatus(t("ckLoaded", f.name)); runCheck(); ckSetStatus(t("ckLoaded", f.name)); })
+      .catch(() => ckSetStatus(t("cantRead", f.name), true));
+  }
+  function renderCheck() {
+    const LV = { bad: "lvBad", warn: "lvWarn", good: "lvGood", info: "lvInfo" };
+    const res = ck.res, list = $("ckList"), sum = $("ckSum");
+    $("ckEmpty").hidden = !!res; $("ckNote").hidden = !res;
+    list.innerHTML = ""; sum.innerHTML = "";
+    if (res) {
+      const n = { bad: 0, warn: 0, good: 0, info: 0 };
+      res.items.forEach((it) => { n[it.lvl]++; });
+      [["bad", "ckBad"], ["warn", "ckWarn"], ["good", "ckGood"], ["info", "ckInfo"]].forEach(([k, key]) => {
+        if (!n[k] && k !== "bad") return;
+        const el = document.createElement("span"); el.className = "pill " + k;
+        el.innerHTML = "<b>" + n[k] + "</b>" + esc(t(key)); sum.appendChild(el);
+      });
+      res.items.forEach((it) => {
+        const el = document.createElement("div"); el.className = "ck-item " + it.lvl;
+        el.innerHTML = '<span class="tag">' + esc(t(LV[it.lvl])) + '</span><span class="msg">' + esc(t(it.k, ...it.a)) + "</span>";
+        if (lang === "ar") markLatin(el.querySelector(".msg"));
+        list.appendChild(el);
+      });
+    }
+    const man = $("ckMan"); man.innerHTML = "";
+    (t("ckMan") || []).forEach((txt, i) => {
+      const li = document.createElement("li");
+      li.innerHTML = '<label><input type="checkbox"' + (ck.done[i] ? " checked" : "") + "><span>" + esc(txt) + "</span></label>";
+      li.querySelector("input").onchange = (e) => { ck.done[i] = e.target.checked; };
+      if (lang === "ar") markLatin(li.querySelector("span"));
+      man.appendChild(li);
+    });
+  }
+  $("ckRun").onclick = runCheck;
+  $("ckOpen").onclick = () => $("ckFile").click();
+  $("ckFile").onchange = (e) => { if (e.target.files[0]) ckReadFile(e.target.files[0]); e.target.value = ""; };
+  $("ckEx").onclick = () => { $("ckText").value = GGCheck.EXAMPLE; runCheck(); ckSetStatus(t("ckExLoaded")); };
+  $("ckClear").onclick = () => { $("ckText").value = ""; ck.res = null; ck.done = []; ckSetStatus(""); renderCheck(); };
+  $("ckText").addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); runCheck(); } });
+  $("ckText").addEventListener("paste", () => setTimeout(runCheck, 0));
+
   // ---------- tool tabs (#step-response / #noise-lab) ----------
   function setTab(tab) {
-    state.tab = tab === "noise" ? "noise" : "step";
-    const noise = state.tab === "noise";
-    $("stepView").hidden = noise; $("noiseView").hidden = !noise;
+    state.tab = tab === "noise" || tab === "check" ? tab : "step";
+    const noise = state.tab === "noise", check = state.tab === "check";
+    const name = check ? "Setup Check" : noise ? "Noise Lab" : "Step Response";
+    $("stepView").hidden = noise || check; $("noiseView").hidden = !noise;
+    $("bench").hidden = check; $("checkView").hidden = !check; $("openBtn").hidden = check;
     $("wrap").classList.toggle("tab-noise", noise);
-    $("toolName").textContent = noise ? "Noise Lab" : "Step Response";
-    $("tagline").dataset.i18n = noise ? "taglineNoise" : "tagline";
-    $("footerTxt").dataset.i18n = noise ? "footerNoise" : "footer";
+    $("wrap").classList.toggle("tab-check", check);
+    $("toolName").textContent = name;
+    $("tagline").dataset.i18n = check ? "taglineCheck" : noise ? "taglineNoise" : "tagline";
+    $("footerTxt").dataset.i18n = check ? "footerCheck" : noise ? "footerNoise" : "footer";
     document.querySelector("#drop small").dataset.i18n = noise ? "dropSNoise" : "dropS";
-    document.title = "GyroGhost " + (noise ? "Noise Lab" : "Step Response");
+    document.title = "GyroGhost " + name;
     document.querySelectorAll(".tools a").forEach((x) => { if (x.dataset.tab === state.tab) x.setAttribute("aria-current", "page"); else x.removeAttribute("aria-current"); });
     render();
   }
-  const tabFromHash = () => (/noise/i.test(location.hash) ? "noise" : "step");
+  const tabFromHash = () => (/noise/i.test(location.hash) ? "noise" : /check/i.test(location.hash) ? "check" : "step");
   window.addEventListener("hashchange", () => setTab(tabFromHash()));
 
   function render() {
-    applyLang(); renderRack();
+    applyLang();
+    if (state.tab === "check") { renderCheck(); return; }
+    renderRack();
     if (state.tab === "noise") renderNoise(); else { renderTables(); drawAll(); }
   }
   $("langBtn").onclick = () => { lang = lang === "ar" ? "en" : "ar"; try { localStorage.setItem("gg-lang", lang); } catch (e) {} render(); };
@@ -1221,10 +1464,14 @@ self.onmessage = (e) => {
   const drop = $("drop");
   drop.onclick = () => $("file").click();
   drop.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("file").click(); } };
-  ["dragenter", "dragover"].forEach((t) => document.addEventListener(t, (e) => { e.preventDefault(); drop.classList.add("over"); }));
-  ["dragleave", "drop"].forEach((t) => document.addEventListener(t, (e) => { e.preventDefault(); if (t === "drop" || e.target === document.documentElement) drop.classList.remove("over"); }));
-  document.addEventListener("drop", (e) => addFiles(e.dataTransfer && e.dataTransfer.files));
-  window.addEventListener("resize", () => { if (state.tab === "noise") drawNoise(); else drawAll(); });
+  ["dragenter", "dragover"].forEach((t) => document.addEventListener(t, (e) => { e.preventDefault(); (state.tab === "check" ? $("ckText") : drop).classList.add("over"); }));
+  ["dragleave", "drop"].forEach((t) => document.addEventListener(t, (e) => { e.preventDefault(); if (t === "drop" || e.target === document.documentElement) { drop.classList.remove("over"); $("ckText").classList.remove("over"); } }));
+  document.addEventListener("drop", (e) => {
+    const files = e.dataTransfer && e.dataTransfer.files;
+    if (state.tab === "check") { $("ckText").classList.remove("over"); if (files && files[0]) ckReadFile(files[0]); return; }
+    addFiles(files);
+  });
+  window.addEventListener("resize", () => { if (state.tab === "noise") drawNoise(); else if (state.tab === "step") drawAll(); });
   try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", drawAll); } catch (e) {}
   new MutationObserver(drawAll).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => (state.tab === "noise" ? drawNoise() : drawAll()));
