@@ -32,7 +32,10 @@ Three free Betaflight tools in one page. Everything runs in your browser, so you
 - Finds the loudest noise peak above 80 Hz on each axis and tells you if it follows the motors (RPM filter territory) or not (frame, loose parts, props), and how much the filters take off
 - Hover a map to read frequency, throttle, level before / after and the nearest motor harmonic
 - Shows the eRPM, RPM filter and logging rate status, and warns when the logging rate is too low to see high noise
+- **Throttle Histogram**: how much of the flight was spent at each 1% of throttle, with mean ± SD, median, middle 50%, time below 20% and at 80% and up. Hover a bar to read its time. It also tells you which throttle rows of the noise maps have too little data to trust
 - **Filter delay**: measures how many ms the gyro filters and the D-term filters delay the signal, per axis, straight from the log. Needs `gyroUnfilt` in the log (Betaflight 4.3+)
+
+Throttle is read from `setpoint[3]` (the throttle the mixer uses, after throttle curve and throttle limit), divided by 10, the same as Blackbox Explorer, PIDtoolbox and blackbox_analyzer. Logs without it fall back to `rcCommand[3]`, read correctly for both the old 1000–2000 µs scale and the 0–1 scale Betaflight 2026.12 uses (`rc_command_scale` header), including high-resolution logging. The histogram is time-weighted and skips logging gaps.
 
 Maps use a Hann-windowed FFT over about 0.25 s windows (50% overlap), averaged per 2% throttle. Windows that touch a logging gap are skipped.
 
