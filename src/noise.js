@@ -77,8 +77,10 @@
       let gap = false, thr = 0;
       for (let i = s + 1; i < s + N; i++) if (time[i] - time[i - 1] > gapThr) { gap = true; break; }
       if (gap) { skipped++; continue; }
-      for (let i = s; i < s + N; i++) thr += log.throttle[i];
-      thr /= N;
+      let nThr = 0;
+      for (let i = s; i < s + N; i++) { const v = log.throttle[i]; if (v === v) { thr += v; nThr++; } }
+      if (nThr < N / 2) { skipped++; continue; } // throttle unreadable in this window
+      thr /= nThr;
       const pct = Math.max(0, Math.min(99.999, (thr - 1000) / 10));
       const b = Math.floor((pct / 100) * TB);
       cnt[b]++; used++;
@@ -180,6 +182,7 @@
       maps, motorHz, motorRange,
       info: { hasUnf, hasErpm, motors: erpm.length, poles, rpmH, rpmMin, dLpf, hasD: dOut.map(Boolean), dGain },
       findings, delay,
+      thrHist: throttleHist(log, i0, i1),
     };
   }
 
@@ -242,6 +245,48 @@
     return { ms: +(tau * 1000).toFixed(2), coh: +coh.toFixed(2) };
   }
 
+  // Throttle Histogram: share of flight time spent at each 1% of throttle.
+  // Same idea as PIDtoolbox "Flight stats" (setpoint[3] / 10 binned on 0-100 %) and PID-Analyzer's
+  // "throttle distribution". Time-weighted: each sample counts for the time until the next one, and
+  // logging gaps count as nothing, so dropped frames don't bend the result.
+  function throttleHist(log, i0, i1) {
+    const time = log.time, thr = log.throttle, gapThr = log.gapThr || Infinity;
+    const bins = new Float64Array(101); // 0..99 = [k, k+1) %, 100 = exactly 100 %
+    let tot = 0, sum = 0, sum2 = 0, bad = 0;
+    for (let i = i0; i < i1 - 1; i++) {
+      const w = (time[i + 1] - time[i]) / 1e6;
+      if (!(w > 0) || time[i + 1] - time[i] > gapThr) continue;
+      const v = thr[i];
+      if (v !== v) { bad += w; continue; }
+      const p = (v - 1000) / 10;
+      bins[Math.min(100, Math.max(0, Math.floor(p)))] += w;
+      tot += w; sum += p * w; sum2 += p * p * w;
+    }
+    if (tot <= 0) return null;
+    const mean = sum / tot, sd = Math.sqrt(Math.max(0, sum2 / tot - mean * mean));
+    // percentiles from the cumulative time (linear inside the 1% bin)
+    const pct = (q) => {
+      let acc = 0;
+      for (let k = 0; k <= 100; k++) {
+        if (acc + bins[k] >= q * tot) return k + (bins[k] ? (q * tot - acc) / bins[k] : 0);
+        acc += bins[k];
+      }
+      return 100;
+    };
+    const share = (lo) => { let a = 0; for (let k = lo; k <= 100; k++) a += bins[k]; return (a / tot) * 100; };
+    let peak = 0; for (let k = 1; k <= 100; k++) if (bins[k] > bins[peak]) peak = k;
+    return {
+      secs: Array.from(bins), // seconds per bin
+      stats: {
+        total: +tot.toFixed(2), mean: +mean.toFixed(1), sd: +sd.toFixed(1),
+        p25: +pct(0.25).toFixed(1), median: +pct(0.5).toFixed(1), p75: +pct(0.75).toFixed(1),
+        low: +(100 - share(20)).toFixed(1), high: +share(80).toFixed(1), // % of time below 20% / at 80% and up
+        peak, unreadable: +bad.toFixed(2),
+      },
+      source: log.header && log.header.throttleSource,
+    };
+  }
+
   // Strongest noise peak on an axis: where it sits, whether it follows the motors, how much the filters took off
   function findAxis(a, maps, spectra, motorHz, F, fRes, cnt, hasUnf) {
     const pre = hasUnf ? spectra.gyroUnf[a] : spectra.gyro[a];
@@ -271,5 +316,5 @@
     return res;
   }
 
-  root.GGNoise = { analyze, CFG };
+  root.GGNoise = { analyze, throttleHist, CFG };
 })(typeof window !== "undefined" ? window : globalThis);

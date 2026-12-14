@@ -43,6 +43,15 @@
   }
   const triple = (v) => (v ? v.split(",").slice(0, 3).map((x) => parseInt(x, 10)) : null);
 
+  // raw logged throttle -> 0-100 %, NaN when the value can't be real (old firmware writes junk like 2^32 before arming)
+  //   setpoint[3]            = mixer throttle x 1000                     -> / 10
+  //   rcCommand[3], 2026.12+ = 0-1 x rc_command_scale (x10 high-res)     -> / (scale x hiRes) x 100
+  //   rcCommand[3], older    = 1000-2000 us (x10 high-res)               -> (us - 1000) / (maxthrottle - 1000) x 100 (PID-Analyzer)
+  function throttlePercent(v, m) {
+    const p = m.fromSetpoint ? v / 10 : m.rcScale ? (v / (m.rcScale * m.hiRes)) * 100 : ((v / m.hiRes - 1000) / (m.maxThr - 1000)) * 100;
+    return p >= -5 && p <= 105 ? Math.min(100, Math.max(0, p)) : NaN;
+  }
+
   function parseOne(bytes, start, end, index) {
     const P = Parser();
     const parser = new P(bytes);
@@ -56,7 +65,13 @@
     const fP = [0, 1, 2].map((a) => need("axisP[" + a + "]"));
     const fF = [0, 1, 2].map((a) => need("axisF[" + a + "]"));
     const hasTerms = fF[0] >= 0 && fP[0] >= 0;
-    const fThr = need("rcCommand[3]");
+    // Throttle, as 0-100 %. Preferred source is setpoint[3]: the throttle the mixer uses, logged as
+    // mixerGetThrottle() * 1000 in every Betaflight from 4.x to 2026.12 (Blackbox Explorer, PIDtoolbox and
+    // nerdCopter's blackbox_analyzer all read it as setpoint[3] / 10). rcCommand[3] changed meaning: 1000-2000 us
+    // up to 2026.6, then 0-1 x rc_command_scale from 2026.12, and it carries the high-resolution x10.
+    const fSetThr = need("setpoint[3]");
+    const fRcThr = need("rcCommand[3]");
+    const fThr = fSetThr >= 0 ? fSetThr : fRcThr;
     // optional fields for Noise Lab: unfiltered gyro, D-term output, per-motor eRPM (bidirectional DShot)
     const fUnf = [0, 1, 2].map((a) => need("gyroUnfilt[" + a + "]"));
     const fD = [0, 1, 2].map((a) => need("axisD[" + a + "]"));
@@ -86,6 +101,12 @@
       ox = ox.map((a) => { if (!a) return null; const b = new Float32Array(cap); b.set(a); return b; });
     };
     const scale = sc.blackbox_high_resolution > 0 ? 10 : 1;
+    const rawH = rawHeader(bytes, start, end);
+    const rcScale = parseFloat(rawH.rc_command_scale) || 0;
+    const maxThr = parseFloat(rawH.maxthrottle) > 1000 ? parseFloat(rawH.maxthrottle) : 2000;
+    const thrSource = fSetThr >= 0 ? "setpoint[3]" : fRcThr < 0 ? "none" : rcScale ? "rcCommand[3] (scaled)" : "rcCommand[3] (us)";
+    const thrMode = { fromSetpoint: fSetThr >= 0, rcScale, hiRes: scale, maxThr };
+    const thrPct = (v) => throttlePercent(v, thrMode);
     const pGain = [sc.rollPID, sc.pitchPID, sc.yawPID].map((p) => (p && p[0]) || 1);
     let lastT = -Infinity, invalid = 0, backwards = 0;
     parser.onFrameReady = function (valid, frame, type) {
@@ -102,14 +123,15 @@
         s[a][n] = hasSet ? frame[fSet[a]] / scale : gy + frame[fP[a]] / (0.032029 * pGain[a]);
         if (hasTerms) { pt[a][n] = frame[fP[a]]; ft[a][n] = fF[a] >= 0 ? frame[fF[a]] : 0; }
       }
-      th[n] = fThr >= 0 ? frame[fThr] : 0;
+      // kept on the familiar 1000-2000 scale for the rest of the code: 1000 + 10 x %
+      th[n] = fThr >= 0 ? 1000 + thrPct(frame[fThr]) * 10 : 0;
       for (let k = 0; k < opt.length; k++) if (ox[k]) ox[k][n] = frame[opt[k]];
       n++;
     };
     parser.parseLogData(false);
     if (n < 2000) throw new Error("Log too short (" + n + " frames)");
 
-    const raw = rawHeader(bytes, start, end);
+    const raw = rawH;
     const hdr = {
       craft: sc["Craft name"] || "",
       firmware: [sc["Firmware revision"] || sc.firmwareVersion || ""].join(""),
@@ -125,6 +147,7 @@
         d: sc.simplified_d_gain, ff: sc.simplified_feedforward_gain,
       },
       setpointSource: hasSet ? "setpoint" : "reconstructed (gyro + P-term)",
+      throttleSource: thrSource,
     };
     const time = t.subarray(0, n);
     const cut = (a, sc2) => { if (!a) return null; const b = a.subarray(0, n); if (sc2 !== 1) for (let i = 0; i < n; i++) b[i] /= sc2; return b; };
@@ -533,5 +556,5 @@
     return { verdict, lagMs, track: +track.toFixed(2), share: share == null ? null : +share.toFixed(2), overshoot: over == null ? null : +over.toFixed(1), events: overs.length, fastS: +(nFast * dt).toFixed(2) };
   }
 
-  root.GGStep = { loadLogs, analyze, CFG, HEALTH, FF, ffAxis, fft };
+  root.GGStep = { loadLogs, throttlePercent, analyze, CFG, HEALTH, FF, ffAxis, fft };
 })(typeof window !== "undefined" ? window : globalThis);

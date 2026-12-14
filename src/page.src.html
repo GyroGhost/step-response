@@ -100,6 +100,18 @@ header.top { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; pad
 .readout .r .nm { color: var(--muted); max-width: 22ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .readout .r span b { font-weight: 500; color: var(--muted); margin-right: 5px; }
 .readout .r .none { color: var(--muted); }
+.th-scope { margin-top: 14px; }
+.th-scope canvas { height: 190px !important; }
+.th-stats { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.th-stats .pill { font-size: 12.5px; border: 1px solid var(--line); background: var(--panel-2); border-radius: 8px; padding: 6px 10px; color: var(--muted); }
+.th-stats .pill b { font: 600 12px var(--f-display); letter-spacing: .05em; text-transform: uppercase; color: var(--fg); margin-inline-end: 6px; }
+.th-stats .pill .v { unicode-bidi: plaintext; font-variant-numeric: tabular-nums; }
+.th-scope .note { margin: 8px 0 0; }
+.th-leg { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: var(--muted); margin-top: 6px; }
+.th-leg > span { display: inline-flex; align-items: center; gap: 6px; }
+.th-leg .ln { width: 18px; border-top: 1.5px solid var(--fg); }
+.th-leg .ln.dash { border-top-style: dashed; }
+.th-leg .box { width: 14px; height: 10px; background: var(--noise-soft); border: 1px solid var(--noise); }
 .scope canvas { direction: ltr; width: 100%; height: 340px; display: block; margin-top: 6px; touch-action: none; }
 
 section.tables { margin-top: 22px; display: grid; grid-template-columns: minmax(0,1fr); gap: 18px; }
@@ -336,6 +348,14 @@ footer a { color: var(--fg); }
           <div class="scope"><h2>Pitch <small id="nlSub1"></small></h2><div class="pair"><figure><figcaption class="capA"></figcaption><canvas id="nlA1"></canvas></figure><figure><figcaption class="capB"></figcaption><canvas id="nlB1"></canvas></figure></div><div class="readout" id="nlRo1"></div></div>
           <div class="scope"><h2>Yaw <small id="nlSub2"></small></h2><div class="pair"><figure><figcaption class="capA"></figcaption><canvas id="nlA2"></canvas></figure><figure><figcaption class="capB"></figcaption><canvas id="nlB2"></canvas></figure></div><div class="readout" id="nlRo2"></div></div>
         </div>
+        <div class="scope th-scope" id="thBox">
+          <h2>Throttle Histogram <small id="thSub"></small></h2>
+          <div class="nl-legend th-leg"><span><span class="ln solid"></span><span data-i18n="thLegMed"></span></span><span><span class="ln dash"></span><span data-i18n="thLegMean"></span></span><span><span class="box"></span><span data-i18n="thLegMid"></span></span></div>
+          <canvas id="thCv"></canvas>
+          <div class="readout" id="thRo" hidden></div>
+          <div class="th-stats" id="thStats"></div>
+          <p class="note" id="thNote"></p>
+        </div>
         <section class="tables">
           <div>
             <h3 data-i18n="nlFindH"></h3>
@@ -505,6 +525,17 @@ self.onmessage = (e) => {
       fDelayH: "Delay",
       pDelay: "Gyro filter delay", pDelayD: "D-term filter delay", pDelayV: (v) => v + " ms", pDelayNoUnf: "needs gyroUnfilt in the log (Betaflight 4.3+)",
       fDelay: (g, d) => "Gyro filters delay the signal about " + g + " ms" + (d != null ? ", D-term filters about " + d + " ms" : "") + " (Roll and Pitch average). Less delay means a sharper, more locked-in quad and less propwash, but more noise reaches the PIDs. Change one filter at a time and compare the two logs.",
+      thSub: "share of flight time at each 1% of throttle",
+      thMean: "Mean", thMeanV: (m, sd) => m + "% ± " + sd,
+      thMid: "Middle 50%", thMidV: (a, b) => a + "–" + b + "%",
+      thMedian: "Median", thLow: "Below 20%", thHigh: "80% and up", thTime: "Time", thTimeV: (s) => s + " s",
+      thRoThr: "Throttle", thRoTime: "Time", thRoShare: "Share",
+      thLegMed: "Median", thLegMean: "Mean", thLegMid: "Middle 50% of flight time",
+      thHowRc: "This log has no setpoint[3], so throttle comes from rcCommand[3] (the throttle stick after throttle curve). Ground time at idle counts too: trim the log to cut it.",
+      thThin: (r) => "The noise maps have little data at " + r + " throttle, so treat those rows with care. Fly a slow throttle sweep to fill them in.",
+      thFull: "The noise maps have data across the whole throttle range you used.",
+      thBad: (s) => s + " s of the log had no readable throttle and were left out.",
+      thHow: "Throttle here is what the motors get after throttle curve and throttle limit, before airmode and dynamic idle (setpoint[3] in the log, same as Blackbox Explorer and PIDtoolbox). Ground time at idle counts too: trim the log to cut it.",
       nlFindH: "What the noise says",
       nlFindN: "Based on the loudest peak above 80 Hz on each axis. A starting point — always look at the maps too.",
       fClean: "No clear noise peak on this axis.",
@@ -520,7 +551,7 @@ self.onmessage = (e) => {
       nlH2t: "Straight vertical band", nlH2: "Noise at the same frequency at every throttle: frame resonance, a loose part or a bent prop. Filters only hide it — fix the hardware first.",
       nlH3t: "Left vs right", nlH3: "The right map is what the PID loop actually gets. The darker it is next to the left one, the more the filters are removing.",
       nlH4t: "Bright at the far left", nlH4: "Below about 100 Hz is mostly stick moves and propwash, not filter noise. Don't try to fix it with filters.",
-      footerNoise: "Noise maps: Hann-windowed FFT over about 0.25 s windows, averaged per 2% throttle. Motor frequency = eRPM × 100 / 60 / (motor poles / 2), same as Betaflight. Filter delay: slope of the phase between the signal before and after the filters at 5–50 Hz, where stick moves and real rotation live. Idea inspired by nerdCopter's blackbox_analyzer. Log decoding uses the Betaflight Blackbox Explorer parser (GPL-3.0).",
+      footerNoise: "Noise maps: Hann-windowed FFT over about 0.25 s windows, averaged per 2% throttle. Motor frequency = eRPM × 100 / 60 / (motor poles / 2), same as Betaflight. Filter delay: slope of the phase between the signal before and after the filters at 5–50 Hz, where stick moves and real rotation live. Throttle Histogram: time spent per 1% of throttle from setpoint[3] / 10, as in PIDtoolbox Flight stats. Idea inspired by nerdCopter's blackbox_analyzer. Log decoding uses the Betaflight Blackbox Explorer parser (GPL-3.0).",
       // Setup Check
       taglineCheck: "Paste your Betaflight diff all and catch common setup mistakes before the first flight. Runs in your browser — nothing is sent anywhere.",
       footerCheck: "Setup Check only reads the text you paste. Settings that are missing from a diff are Betaflight defaults, so a few checks can only say “check it”. It doesn't replace testing on the bench with props off.",
@@ -660,6 +691,17 @@ self.onmessage = (e) => {
       fDelayH: "التأخير",
       pDelay: "تأخير فلاتر الجايرو", pDelayD: "تأخير فلاتر الـ D-term", pDelayV: (v) => "‎" + v + " ms", pDelayNoUnf: "يحتاج gyroUnfilt في السجل (Betaflight 4.3 أو أحدث)",
       fDelay: (g, d) => "فلاتر الجايرو تؤخر الإشارة حوالي " + g + " ms" + (d != null ? "، وفلاتر الـ D-term حوالي " + d + " ms" : "") + " (متوسط Roll و Pitch). التأخير الأقل يعني استجابة أسرع وثباتاً أفضل و propwash أقل، لكن تصل ضوضاء أكثر إلى الـ PID. غيّر فلتراً واحداً في كل مرة وقارن السجلين.",
+      thSub: "نسبة وقت الطيران عند كل 1% من الـ Throttle",
+      thMean: "المتوسط", thMeanV: (m, sd) => m + "% ± " + sd,
+      thMid: "النصف الأوسط", thMidV: (a, b) => a + "–" + b + "%",
+      thMedian: "الوسيط", thLow: "أقل من 20%", thHigh: "80% فأكثر", thTime: "المدة", thTimeV: (s) => s + " s",
+      thRoThr: "Throttle", thRoTime: "Time", thRoShare: "Share",
+      thLegMed: "الوسيط", thLegMean: "المتوسط", thLegMid: "النصف الأوسط من وقت الطيران",
+      thHowRc: "هذا السجل لا يحتوي على setpoint[3]، لذلك يُقرأ الـ Throttle من rcCommand[3] (عصا الـ Throttle بعد Throttle curve). وقت الانتظار على الأرض يُحسب أيضاً، فقُصّ السجل لتحذفه.",
+      thThin: (r) => "بيانات خرائط الضوضاء قليلة عند " + r + " من الـ Throttle، فلا تعتمد على هذه الصفوف كثيراً. اعمل رفعاً بطيئاً للـ Throttle في الطيران القادم لتملأها.",
+      thFull: "خرائط الضوضاء فيها بيانات على كل مدى الـ Throttle الذي استخدمته.",
+      thBad: (s) => s + " ثانية من السجل لم يُقرأ فيها الـ Throttle، فتم استبعادها.",
+      thHow: "الـ Throttle هنا هو ما تستلمه المحركات بعد Throttle curve و Throttle limit، وقبل Airmode و Dynamic idle (قيمة setpoint[3] في السجل، مثل Blackbox Explorer و PIDtoolbox). وقت الانتظار على الأرض يُحسب أيضاً، فقُصّ السجل لتحذفه.",
       nlFindH: "ماذا تقول الضوضاء",
       nlFindN: "مبني على أعلى قمة ضوضاء فوق 80 Hz في كل محور. هذه نقطة بداية، فانظر إلى الخرائط أيضاً.",
       fClean: "لا توجد قمة ضوضاء واضحة على هذا المحور.",
@@ -675,7 +717,7 @@ self.onmessage = (e) => {
       nlH2t: "شريط عمودي مستقيم", nlH2: "ضوضاء عند نفس التردد في كل مستويات الـ Throttle: رنين في الفريم أو قطعة مفكوكة أو مروحة معوجة. الفلاتر تخفيها فقط، فأصلح القطع أولاً.",
       nlH3t: "اليسار مقابل اليمين", nlH3: "الخريطة اليمنى هي ما يصل فعلاً إلى الـ PID. كلما كانت أغمق من اليسرى، كانت الفلاتر تزيل أكثر.",
       nlH4t: "لون فاتح في أقصى اليسار", nlH4: "ما تحت 100 Hz تقريباً سببه حركة العصا والـ propwash، وليس ضوضاء تحتاج فلاتر. لا تحاول إصلاحه بالفلاتر.",
-      footerNoise: "خرائط الضوضاء: FFT مع نافذة Hann على مقاطع مدة كل منها 0.25 ثانية تقريباً، بمتوسط لكل 2% من الـ Throttle. تردد المحرك = eRPM × 100 ÷ 60 ÷ (عدد الأقطاب ÷ 2)، بنفس طريقة Betaflight. تأخير الفلاتر يُحسب من ميل فرق الطور بين الإشارة قبل الفلاتر وبعدها في المدى 5–50 Hz، حيث توجد حركات العصا والدوران الحقيقي. الفكرة مستوحاة من أداة blackbox_analyzer من nerdCopter. قراءة الملفات تتم بكود Blackbox Explorer برخصة GPL-3.0.",
+      footerNoise: "خرائط الضوضاء: FFT مع نافذة Hann على مقاطع مدة كل منها 0.25 ثانية تقريباً، بمتوسط لكل 2% من الـ Throttle. تردد المحرك = eRPM × 100 ÷ 60 ÷ (عدد الأقطاب ÷ 2)، بنفس طريقة Betaflight. تأخير الفلاتر يُحسب من ميل فرق الطور بين الإشارة قبل الفلاتر وبعدها في المدى 5–50 Hz، حيث توجد حركات العصا والدوران الحقيقي. الـ Throttle Histogram: الوقت عند كل 1% من الـ Throttle من قيمة setpoint[3] ÷ 10، مثل Flight stats في PIDtoolbox. الفكرة مستوحاة من أداة blackbox_analyzer من nerdCopter. قراءة الملفات تتم بكود Blackbox Explorer برخصة GPL-3.0.",
       // Setup Check
       taglineCheck: "الصق ناتج diff all من Betaflight واكتشف أخطاء الإعداد الشائعة قبل أول طيران. تعمل داخل المتصفح، ولا يُرسل شيء خارج جهازك.",
       footerCheck: "الأداة تقرأ النص الذي تلصقه فقط. الإعدادات غير الموجودة في الـ diff هي القيم الافتراضية في Betaflight، لذلك بعض الفحوصات تقول فقط «راجعها». الأداة لا تغني عن التجربة على الطاولة بدون مراوح.",
@@ -1272,6 +1314,87 @@ self.onmessage = (e) => {
       drawHeat($("nlA" + a), a, "A", r); drawHeat($("nlB" + a), a, "B", r);
       readout(a, r);
     }
+    drawThrottle();
+  }
+
+  // ---------- Throttle Histogram ----------
+  const TH_PAD = { L: 38, R: 8, T: 8, B: 22 };
+  let thHover = null;
+  function drawThrottle() {
+    const r = nlRes(), cv = $("thCv");
+    if (!r || !r.thrHist || state.tab !== "noise") return;
+    const H0 = r.thrHist, secs = H0.secs, tot = H0.stats.total;
+    const dpr = window.devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight;
+    if (!W) return;
+    if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+    const ctx = cv.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    const { L, R, T, B } = TH_PAD, pw = W - L - R, ph = H - T - B;
+    // 100% goes into the last bar so the chart has 100 bars of 1%
+    const bars = secs.slice(0, 100); bars[99] += secs[100];
+    const share = bars.map((v) => (v / tot) * 100);
+    const mx = Math.max(...share), stepY = [0.5, 1, 2, 2.5, 5, 10, 20, 25].find((q) => mx <= q * 4) || 25, top = Math.ceil(mx / stepY) * stepY || stepY;
+    const X = (p) => L + (p / 100) * pw, Y = (v) => T + ph - (v / top) * ph;
+    ctx.fillStyle = css("--panel-2"); ctx.fillRect(L, T, pw, ph);
+    // middle 50% of the flight
+    const st = H0.stats;
+    ctx.fillStyle = css("--noise-soft");
+    ctx.fillRect(X(st.p25), T, X(st.p75) - X(st.p25), ph);
+    // grid
+    ctx.strokeStyle = css("--grid"); ctx.lineWidth = 1;
+    ctx.beginPath(); for (let v = 0; v <= top + 1e-9; v += stepY) { const y = Math.round(Y(v)) + 0.5; ctx.moveTo(L, y); ctx.lineTo(L + pw, y); } ctx.stroke();
+    // bars
+    const bw = pw / 100;
+    for (let k = 0; k < 100; k++) {
+      if (!share[k]) continue;
+      ctx.fillStyle = thHover === k ? css("--fg") : css("--noise");
+      ctx.fillRect(X(k) + 0.5, Y(share[k]), Math.max(1, bw - 1), T + ph - Y(share[k]));
+    }
+    // mean + median markers
+    [[st.mean, [4, 3]], [st.median, []]].forEach(([v, dash]) => {
+      const x = Math.round(X(v)) + 0.5;
+      ctx.strokeStyle = css("--fg"); ctx.globalAlpha = 0.8; ctx.setLineDash(dash);
+      ctx.beginPath(); ctx.moveTo(x, T); ctx.lineTo(x, T + ph); ctx.stroke();
+    });
+    ctx.setLineDash([]); ctx.globalAlpha = 1;
+    // axes
+    ctx.font = "11px " + css("--f-mono"); ctx.fillStyle = css("--muted"); ctx.strokeStyle = css("--line");
+    ctx.strokeRect(L + 0.5, T + 0.5, pw - 1, ph - 1);
+    ctx.textAlign = "right"; ctx.textBaseline = "middle";
+    for (let v = 0; v <= top + 1e-9; v += stepY) ctx.fillText((+v.toFixed(1)) + "%", L - 5, Math.min(T + ph - 5, Math.max(T + 5, Y(v))));
+    ctx.textAlign = "center"; ctx.textBaseline = "top";
+    for (let p = 0; p <= 100; p += pw < 300 ? 25 : 10) ctx.fillText(p + (p === 100 ? "%" : ""), Math.min(Math.max(X(p), L + 8), L + pw - 12), T + ph + 5);
+    // readout
+    const ro = $("thRo");
+    if (thHover == null) { ro.hidden = true; return; }
+    const it = (k, v) => "<span><b>" + k + "</b>" + v + "</span>";
+    ro.innerHTML = '<div class="r">' + it(t("thRoThr"), thHover + "–" + (thHover + 1) + "%") + it(t("thRoTime"), bars[thHover].toFixed(2) + " s") + it(t("thRoShare"), share[thHover].toFixed(2) + "%") + "</div>";
+    ro.hidden = false;
+  }
+  function renderThrottle(r) {
+    const box = $("thBox"), H0 = r.thrHist;
+    box.hidden = !H0;
+    if (!H0) return;
+    const st = H0.stats, pill = (k, v) => '<span class="pill"><b>' + esc(k) + '</b><span class="v">' + esc(v) + "</span></span>";
+    $("thSub").textContent = t("thSub");
+    $("thStats").innerHTML = pill(t("thMean"), t("thMeanV", st.mean, st.sd)) + pill(t("thMedian"), st.median + "%") +
+      pill(t("thMid"), t("thMidV", Math.round(st.p25), Math.round(st.p75))) + pill(t("thLow"), st.low + "%") + pill(t("thHigh"), st.high + "%") +
+      pill(t("thTime"), t("thTimeV", st.total));
+    // which noise-map rows (2% each) are thin: used throttle with fewer than 3 windows, the same bar the findings use
+    const TB = r.thrBins, w = 100 / TB, thin = [];
+    let lo = 0, hi = TB - 1;
+    while (lo < TB && !r.counts[lo]) lo++;
+    while (hi >= 0 && !r.counts[hi]) hi--;
+    for (let b = lo; b <= hi; b++) if (r.counts[b] < 3) thin.push(b);
+    const ranges = [];
+    thin.forEach((b) => { const last = ranges[ranges.length - 1]; if (last && last[1] === b - 1) last[1] = b; else ranges.push([b, b]); });
+    const txt = ranges.map(([a, b]) => Math.round(a * w) + "–" + Math.round((b + 1) * w) + "%").join(", ");
+    let note = ranges.length ? t("thThin", txt) : t("thFull");
+    if (st.unreadable > 0.5) note += " " + t("thBad", st.unreadable);
+    note += " " + t(H0.source === "setpoint[3]" ? "thHow" : "thHowRc");
+    $("thNote").textContent = note;
+    if (lang === "ar") markLatin($("thNote"));
   }
 
   function renderNoise() {
@@ -1334,6 +1457,7 @@ self.onmessage = (e) => {
     // colour bar
     const bar = $("nlBar"), bx = bar.getContext("2d");
     for (let x = 0; x < bar.width; x++) { const [R, G, B] = vir(x / (bar.width - 1)); bx.fillStyle = "rgb(" + R + "," + G + "," + B + ")"; bx.fillRect(x, 0, 1, bar.height); }
+    renderThrottle(r);
     drawNoise();
   }
 
@@ -1352,6 +1476,18 @@ self.onmessage = (e) => {
     cv.addEventListener("pointerdown", move);
     cv.addEventListener("pointerleave", () => { nl.hover = null; drawNoise(); });
   });
+  {
+    const cv = $("thCv");
+    const move = (ev) => {
+      const rc = cv.getBoundingClientRect(), { L, R } = TH_PAD;
+      const fx = (ev.clientX - rc.left - L) / (rc.width - L - R);
+      const k = fx < 0 || fx >= 1 ? null : Math.floor(fx * 100);
+      if (k !== thHover) { thHover = k; drawThrottle(); }
+    };
+    cv.addEventListener("pointermove", move);
+    cv.addEventListener("pointerdown", move);
+    cv.addEventListener("pointerleave", () => { thHover = null; drawThrottle(); });
+  }
   $("nlLog").onchange = (e) => { nl.id = e.target.value; nl.imgs = null; nl.hover = null; renderNoise(); };
   document.querySelectorAll("[data-sig]").forEach((b) => b.onclick = () => {
     nl.sig = b.dataset.sig; nl.imgs = null;
