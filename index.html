@@ -192,18 +192,18 @@ a.btn[hidden] { display: none; }
 .intro p { margin: 0; color: var(--muted); font-size: 15px; max-width: 62ch; }
 .intro .facts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; padding: 0; list-style: none; }
 .intro .facts li { font-size: 12.5px; color: var(--fg); background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; }
-.tools { display: flex; flex-direction: column; gap: 8px; margin-top: 18px; }
+.tools { display: flex; flex-direction: column; gap: 14px; margin-top: 18px; }
 .tools .label { margin-bottom: 0; }
 .tool { --tc: var(--accent); display: grid; grid-template-columns: 4px minmax(0,1fr) auto; align-items: center; text-decoration: none; color: var(--muted);
-  background: color-mix(in srgb, var(--tc) 11%, var(--panel)); border: 1px solid color-mix(in srgb, var(--tc) 40%, var(--line)); border-radius: 10px; overflow: hidden; transition: border-color .15s, background .15s; min-height: 58px; }
+  background: color-mix(in srgb, var(--tc) 11%, var(--panel)); border: 1px solid color-mix(in srgb, var(--tc) 40%, var(--line)); border-radius: 10px; overflow: hidden; transition: border-color .15s, background .15s; min-height: 64px; }
 .tool::before { content: ""; background: var(--tc); align-self: stretch; }
-.tool .body { padding: 9px 14px; min-width: 0; }
+.tool .body { padding: 12px 16px; min-width: 0; }
 .tool .top { display: flex; align-items: center; gap: 10px; min-width: 0; direction: ltr; justify-content: flex-start; }
 [dir="rtl"] .tool .top { flex-direction: row-reverse; justify-content: flex-start; }
 .tool .num { font: 500 11px var(--f-mono); color: var(--muted); }
-.tool b { font: 700 15px/1.2 var(--f-display); letter-spacing: .06em; text-transform: uppercase; color: var(--fg); white-space: nowrap; }
+.tool b { font: 700 16px/1.2 var(--f-display); letter-spacing: .06em; text-transform: uppercase; color: var(--fg); white-space: nowrap; }
 .tool .needs { direction: ltr; unicode-bidi: isolate; font: 500 10.5px var(--f-mono); color: var(--tc); border: 1px solid var(--tc); border-radius: 4px; padding: 0 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-.tool .d { margin: 3px 0 0; font-size: 13px; line-height: 1.4; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tool .d { margin: 5px 0 0; font-size: 14.5px; font-weight: 500; line-height: 1.4; color: var(--fg); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tool .d em { font-style: normal; font-weight: 600; color: var(--tc); unicode-bidi: isolate; }
 .tool .go { display: flex; align-items: center; padding: 0 16px; color: var(--tc); font-size: 18px; }
 .tool .go i { font-style: normal; transition: transform .15s; }
@@ -365,7 +365,6 @@ a.btn[hidden] { display: none; }
     <div class="intro">
       <h2 data-i18n="homeH"></h2>
       <p data-i18n="homeIntro"></p>
-      <ul class="facts"><li data-i18n="homeF1"></li><li data-i18n="homeF2"></li></ul>
     </div>
     <nav class="tools" id="toolList" aria-label="Tools"></nav>
   </section>
@@ -1734,8 +1733,7 @@ var GGCheck = (function () {
       rFFTrack: "Gyro doesn't follow the stick on this axis. Check the PID values and that this was a real flight.",
       rGood: "Looks good, nothing to change on this axis.",
       tagline: "Free PID step response & log comparison for Betaflight blackbox logs. Runs in your browser — logs never leave your device.",
-      homeH: "Tools for tuning and setting up your quad", homeIntro: "Free FPV tools for Betaflight and EdgeTX. Pick a tool below to open it.",
-      homeF1: "Free", homeF2: "Runs in your browser",
+      homeH: "Tools for tuning and setting up your quad", homeIntro: "Free FPV tools for Betaflight and EdgeTX. Pick a tool below to open it.", 
       glDlH: "Download", glDlP: "An ExpressLRS link monitor widget for EdgeTX colour radios: live LQ / RSSI graph, a summary of every flight, and a flight log on the SD card.",
       glDl: "Download GGLink", glInstH: "Install",
       glI1: "Unzip the file and copy the <code>WIDGETS/GGLink</code> folder into <code>WIDGETS/</code> on the radio's SD card.",
@@ -1760,8 +1758,8 @@ var GGCheck = (function () {
       egKeep: "Leave default", egBfH: "Betaflight", egBfWhere: "Paste in the CLI tab, then press Enter.", egCopy: "Copy", egCopied: "Copied",
       egBf_motor_pwm_protocol: (v, l) => "for a " + l + " kHz PID loop.", egBf_dshot_bidir: () => "sends motor RPM back so the RPM filter works.",
       egBf_motor_poles: (v) => "has to match your motor (" + v + ") or the RPM filter lands on the wrong frequency.", egBf_dshot_idle_value: (v) => "motor idle " + (v / 100) + "% from the Bluejay table.",
-      taglineEsc: "Enter your motors and frame, get starting ESC and Betaflight settings, with the source of every value.",
-      footerEsc: "Values come from the Bluejay wiki and well known guides; each one links its source. Anything a source doesn't give is left at default.",
+      taglineEsc: "Enter your motors and frame, get starting ESC and Betaflight settings.",
+      footerEsc: "Starting values from the Bluejay wiki and common practice; values from an official page link to it. Settings with no clear value are left at default.",
       homeTools: "Tools", openTool: "Open", back: "All tools", taglineHome: "Free FPV tools for Betaflight and EdgeTX.",
       footerHome: "Made by GyroGhost. Open source under GPL-3.0.",
       open: "Open BBL logs", lang: "عربي", clear: "Clear all", cleared: "All logs cleared. Open new ones.",
@@ -1930,8 +1928,7 @@ var GGCheck = (function () {
       rFFTrack: "الجايرو لا يتبع عصا التحكم على هذا المحور. راجع قيم الـ PID وتأكد أن السجل لطيران حقيقي.",
       rGood: "ممتاز، لا يحتاج هذا المحور إلى تعديل.",
       tagline: "أداة مجانية تحلل سجلات الطيران (Blackbox) في Betaflight، وتعرض الـ Step Response وتقارن بين أكثر من سجل. تعمل داخل المتصفح، وملفاتك لا تغادر جهازك.",
-      homeH: "تجهيز الدرون FPV", homeIntro: "أدوات FPV مجانية لـ Betaflight و EdgeTX. اختر أداة من القائمة لفتحها.",
-      homeF1: "مجانية", homeF2: "تعمل داخل المتصفح",
+      homeH: "تجهيز الدرون FPV", homeIntro: "أدوات FPV مجانية لـ Betaflight و EdgeTX. اختر أداة من القائمة لفتحها.", 
       glDlH: "التحميل", glDlP: "Widget لمراقبة إشارة ExpressLRS على أجهزة EdgeTX ذات الشاشة الملونة: رسم مباشر لجودة الإشارة وقوة الإشارة، وملخص لكل رحلة طيران، وسجل للرحلات على بطاقة الذاكرة.",
       glDl: "حمّل GGLink", glInstH: "التركيب",
       glI1: "فك الضغط عن الملف، وانسخ مجلد <code>WIDGETS/GGLink</code> إلى مجلد <code>WIDGETS/</code> في بطاقة الذاكرة بالريموت.",
@@ -1956,8 +1953,8 @@ var GGCheck = (function () {
       egKeep: "اتركه على الافتراضي", egBfH: "Betaflight", egBfWhere: "الصقها في تبويب CLI ثم اضغط Enter.", egCopy: "نسخ", egCopied: "تم النسخ",
       egBf_motor_pwm_protocol: (v, l) => "مناسب لـ PID loop بسرعة " + l + " kHz.", egBf_dshot_bidir: () => "يرسل سرعة المحركات إلى Betaflight حتى يعمل الـ RPM filter.",
       egBf_motor_poles: (v) => "يجب أن يطابق محركك (" + v + ")، وإلا يعمل الـ RPM filter على تردد خاطئ.", egBf_dshot_idle_value: (v) => "سرعة المحرك في وضع الخمول " + (v / 100) + "% من جدول Bluejay.",
-      taglineEsc: "أدخل محركات درونك ومقاسه، واحصل على إعدادات بداية للـ ESC و Betaflight مع مصدر كل قيمة.",
-      footerEsc: "القيم مأخوذة من الويكي الرسمي لـ Bluejay ومن أدلة معروفة، وكل قيمة معها رابط مصدرها. أي إعداد لا يذكر المصدر قيمته يبقى على الافتراضي.",
+      taglineEsc: "أدخل محركات درونك ومقاسه، واحصل على إعدادات بداية للـ ESC و Betaflight.",
+      footerEsc: "قيم بداية من الويكي الرسمي لـ Bluejay ومن الممارسة الشائعة، والقيم المأخوذة من صفحة رسمية معها رابطها. الإعدادات التي ليس لها قيمة واضحة تبقى على الافتراضي.",
       homeTools: "الأدوات", openTool: "افتح", back: "كل الأدوات", taglineHome: "أدوات FPV مجانية لـ Betaflight و EdgeTX.",
       footerHome: "من تطوير GyroGhost. مفتوحة المصدر برخصة GPL-3.0.",
       open: "افتح ملفات BBL", lang: "English", clear: "مسح الكل", cleared: "تم مسح كل السجلات، افتح سجلات جديدة.",
@@ -2878,11 +2875,7 @@ var GGCheck = (function () {
   const EG_SRC = {
     bjSetup: ["Bluejay wiki: Setup", "https://github.com/bird-sanctuary/bluejay/wiki/Setup"],
     bjSet: ["Bluejay wiki: Settings", "https://github.com/bird-sanctuary/bluejay/wiki/Settings"],
-    olAm32: ["Oscar Liang: AM32 settings", "https://oscarliang.com/best-am32-settings/"],
-    olBl32: ["Oscar Liang: BLHeli_32 settings", "https://oscarliang.com/best-blheli-32-settings/"],
-    olBj: ["Oscar Liang: Bluejay", "https://oscarliang.com/bluejay-blheli-s/"],
     hwAm32: ["Hobbywing: AM32 settings (JDRotor)", "https://support.hobbywingdirect.com/hc/en-us/articles/41425866011923"],
-    apAm32: ["ArduPilot forum: AM32 on big motors", "https://discuss.ardupilot.org/t/am32-mn2806-kv650-evo-configurations/143063"],
     bjReadme: ["Bluejay README", "https://github.com/bird-sanctuary/bluejay"],
   };
   // Bluejay wiki Setup page, 1S/2S table (startup power min/max, Betaflight motor idle %)
@@ -2901,7 +2894,6 @@ var GGCheck = (function () {
     const rows = [], bf = [], notes = [];
     const poles = +s.poles || egPolesAuto(s.size);
     const proto = s.loop === "8" ? "DSHOT600" : s.loop === "4" ? "DSHOT300" : "DSHOT150";
-    const big = ["7", "8"].includes(s.prop);
     const add = (name, value, why, src, kind) => rows.push({ name, value, why, src, kind: kind || "set" });
     const keep = (name, why, src) => add(name, null, why, src, "keep");
     let idle = null;
@@ -2913,7 +2905,7 @@ var GGCheck = (function () {
         const v = s.cells >= 4 ? [1010, 1020] : [1020, 1040];
         add("Min / Max Startup Power", v[0] + " / " + v[1], L("From the official Bluejay table for " + (s.cells >= 4 ? "4S and above" : "3S") + ".", "من جدول Bluejay الرسمي لبطاريات " + (s.cells >= 4 ? "4S وأعلى" : "3S") + "."), "bjSetup");
         idle = 5.5;
-        add("PWM Frequency", "48 kHz", L("A common, safe choice. In Bluejay you pick it when you flash, so changing it means flashing again.", "اختيار شائع وآمن. في Bluejay تختاره أثناء التحديث، فتغييره يحتاج تحديثاً جديداً."), "olBj");
+        add("PWM Frequency", "48 kHz", L("A common, safe choice. In Bluejay you pick it when you flash, so changing it means flashing again.", "اختيار شائع وآمن. في Bluejay تختاره أثناء التحديث، فتغييره يحتاج تحديثاً جديداً."), null);
       } else {
         const dtN = +s.dt;
         const pool = EG_BJ_SMALL.filter((r) => (dtN >= 50 ? r.hiDt : !r.hiDt));
@@ -2941,29 +2933,26 @@ var GGCheck = (function () {
       keep("Demag Compensation", L("How hard power is cut during demagnetization. Raise it only if you get desyncs.", "يحدد قوة قطع الطاقة أثناء الـ demagnetization. ارفعه فقط إذا ظهر عندك Desync."), "bjSet");
       add("Temperature Protection / Power Rating", "2S+", L("Temperature protection is off by default. Set the power rating to 2S+ unless the board is 1S-only.", "حماية الحرارة مطفأة افتراضياً. اضبط الـ Power Rating على 2S+ إلا إذا كانت اللوحة للـ 1S فقط."), "bjSetup");
     } else if (s.fw === "am32") {
-      add("Motor KV", String(s.kv), L("Must match your motor.", "يجب أن يطابق محركك."), "olAm32");
-      add("Motor Poles", String(poles), L("Must match your motor, and Betaflight's motor_poles.", "يجب أن يطابق محركك، ويطابق motor_poles في Betaflight."), "olAm32");
-      add("Timing Advance", "15° (or Auto)", L("Oscar Liang runs 15°. Hobbywing's AM32 guide uses Auto and also tested 15° and 22.5°.", "أوسكار ليانغ يستخدم 15°. ودليل Hobbywing لـ AM32 يستخدم Auto، وجرّب أيضاً 15° و 22.5°."), "olAm32");
-      add("PWM Frequency", "24 – 48 kHz", L("The range Oscar Liang recommends.", "المدى الذي ينصح به أوسكار ليانغ."), "olAm32");
-      add("Variable PWM", "ON", L("Changes the PWM frequency with motor RPM.", "يغيّر تردد الـ PWM حسب سرعة المحرك."), "olAm32");
-      add("Complementary PWM", "ON", L("Recommended on for quads.", "يُنصح بتفعيله في الدرونات."), "olAm32");
-      add("Stuck Rotor Protection", "ON", L("Stops driving a motor that's stuck, e.g. caught on a branch.", "يوقف المحرك إذا علق، مثلاً في غصن شجرة."), "olAm32");
-      add("Stall Protection", "OFF", L("Made for RC crawlers. On a quad it raises throttle when a motor slows and can overheat it.", "مصمم لسيارات الـ Crawler. في الدرون يرفع الطاقة عندما يبطؤ المحرك وقد يسخّنه."), "olAm32");
-      add("Use Hall Sensors", "OFF", L("Not used on quad ESCs.", "غير مستخدم في ESC الدرونات."), "olAm32");
-      add("Protocol", "Auto", L("Lets the ESC detect DShot from Betaflight.", "يجعل الـ ESC يتعرف على الـ DShot من Betaflight تلقائياً."), "olAm32");
-      if (big) notes.push({ kind: "info", text: L(
-        "On big motors, a user on the ArduPilot forum was told to drop the ramp rate to 10% or lower. That's one community report, not an AM32 rule; check it on your setup.",
-        "في المحركات الكبيرة، نُصح مستخدم في منتدى ArduPilot بتقليل الـ Ramp rate إلى 10% أو أقل. هذه تجربة من المجتمع وليست قاعدة من AM32، فتأكد منها على درونك."), src: "apAm32" });
+      add("Motor KV", String(s.kv), L("Must match your motor.", "يجب أن يطابق محركك."), null);
+      add("Motor Poles", String(poles), L("Must match your motor, and Betaflight's motor_poles.", "يجب أن يطابق محركك، ويطابق motor_poles في Betaflight."), null);
+      add("Timing Advance", "Auto", L("Hobbywing's AM32 guide uses Auto, and also tested 15° and 22.5°.", "دليل Hobbywing لـ AM32 يستخدم Auto، وجرّب أيضاً 15° و 22.5°."), "hwAm32");
+      add("PWM Frequency", "24 – 48 kHz", L("A common range for quads.", "مدى شائع في الدرونات."), null);
+      add("Variable PWM", "ON", L("Changes the PWM frequency with motor RPM.", "يغيّر تردد الـ PWM حسب سرعة المحرك."), null);
+      add("Complementary PWM", "ON", L("Recommended on for quads.", "يُنصح بتفعيله في الدرونات."), null);
+      add("Stuck Rotor Protection", "ON", L("Stops driving a motor that's stuck, e.g. caught on a branch.", "يوقف المحرك إذا علق، مثلاً في غصن شجرة."), null);
+      add("Stall Protection", "OFF", L("Made for RC crawlers. On a quad it raises throttle when a motor slows and can overheat it.", "مصمم لسيارات الـ Crawler. في الدرون يرفع الطاقة عندما يبطؤ المحرك وقد يسخّنه."), null);
+      add("Use Hall Sensors", "OFF", L("Not used on quad ESCs.", "غير مستخدم في ESC الدرونات."), null);
+      add("Protocol", "Auto", L("Lets the ESC detect DShot from Betaflight.", "يجعل الـ ESC يتعرف على الـ DShot من Betaflight تلقائياً."), null);
     } else if (s.fw === "blheli_32") {
-      add("PWM Frequency (Low / High)", "48 kHz / 48 kHz", L("Oscar Liang calls 48 kHz the safest for most builds, especially freestyle and cinematic.", "أوسكار ليانغ يعتبر 48 kHz الأكثر أماناً لمعظم الدرونات، خصوصاً الفريستايل والتصوير."), "olBl32");
-      keep("Motor Timing", L("Raise it only if you get desyncs.", "ارفعه فقط إذا ظهر عندك Desync."), "olBl32");
-      keep("Demag Compensation", L("Set to High only if you get desyncs.", "اضبطه على High فقط إذا ظهر عندك Desync."), "olBl32");
-      keep("Rampup Power", L("Lower it only if you get desyncs.", "قلّله فقط إذا ظهر عندك Desync."), "olBl32");
+      add("PWM Frequency (Low / High)", "48 kHz / 48 kHz", L("A safe choice for most builds, especially freestyle and cinematic.", "اختيار آمن لمعظم الدرونات، خصوصاً الفريستايل والتصوير."), null);
+      keep("Motor Timing", L("Raise it only if you get desyncs.", "ارفعه فقط إذا ظهر عندك Desync."), null);
+      keep("Demag Compensation", L("Set to High only if you get desyncs.", "اضبطه على High فقط إذا ظهر عندك Desync."), null);
+      keep("Rampup Power", L("Lower it only if you get desyncs.", "قلّله فقط إذا ظهر عندك Desync."), null);
     }
     if (s.fw !== "am32") notes.push({ kind: "info", text: L(
       "If you get desyncs: set Demag to High, raise Motor Timing and lower Rampup Power.",
-      "إذا ظهر عندك Desync: اضبط Demag على High، وارفع Motor Timing، وقلّل Rampup Power."), src: "olBl32" });
-    bf.push(["motor_pwm_protocol", proto, "olBl32"]);
+      "إذا ظهر عندك Desync: اضبط Demag على High، وارفع Motor Timing، وقلّل Rampup Power."), src: null });
+    bf.push(["motor_pwm_protocol", proto, null]);
     bf.push(["dshot_bidir", "ON", null]);
     bf.push(["motor_poles", String(poles), null]);
     if (idle != null) bf.push(["dshot_idle_value", String(Math.round(idle * 100)), "bjSetup"]);
@@ -3098,21 +3087,21 @@ var GGCheck = (function () {
   // To add a tool: add one entry here (in the order it should appear) and its view.
   const TOOLS = [
     { tab: "step", hash: "step-response", name: "Step Response", color: "var(--step)", needs: ".BBL / .BFL",
-      desc: "See how your quad reacts to stick input and whether your PIDs are tuned.",
-      ar: "اعرف كيف يستجيب درونك لحركة عصا التحكم، وهل قيم الـ PID مضبوطة. افتح سجل Blackbox وقارن بين أكثر من سجل قبل التعديل وبعده.", tagline: "tagline", footer: "footer" },
+      desc: "Check if your PIDs are tuned.",
+      ar: "اعرف هل قيم الـ PID مضبوطة.", tagline: "tagline", footer: "footer" },
     { tab: "noise", hash: "noise-lab", name: "Noise Lab", color: "var(--noise)", needs: ".BBL / .BFL",
-      desc: "See where your noise comes from and whether your filters are catching it.",
-      ar: "اعرف من أين تأتي الضوضاء في درونك، وهل الفلاتر تزيلها. تعرض خريطة الضوضاء مقابل الـ Throttle مع خطوط سرعة المحركات.", tagline: "taglineNoise", footer: "footerNoise" },
+      desc: "Find where your noise comes from.",
+      ar: "اعرف من أين تأتي الضوضاء.", tagline: "taglineNoise", footer: "footerNoise" },
     { tab: "check", hash: "setup-check", name: "Setup Check", color: "var(--check)", needs: "diff all",
-      desc: "Paste your diff all and catch setup mistakes before the first flight.",
-      ar: "الصق ناتج diff all من Betaflight، وتكشف لك الأداة أخطاء الإعداد الشائعة قبل أول طيران.", tagline: "taglineCheck", footer: "footerCheck" },
+      desc: "Catch setup mistakes before you fly.",
+      ar: "اكتشف أخطاء الإعداد قبل الطيران.", tagline: "taglineCheck", footer: "footerCheck" },
     { tab: "link", hash: "gglink", name: "GG Link", color: "var(--link)", needs: "EdgeTX · ExpressLRS",
-      desc: "A link monitor widget for your radio: live LQ / RSSI, flight summary and a flight log you can read here.",
-      ar: "Widget للريموت يراقب إشارة ExpressLRS: رسم مباشر لجودة الإشارة وقوة الإشارة، وملخص لكل رحلة، وسجل للرحلات يمكنك قراءته هنا.",
+      desc: "ExpressLRS link monitor for your radio.",
+      ar: "مراقبة إشارة ExpressLRS على الريموت.",
       tagline: "taglineLink", footer: "footerLink" },
     { tab: "esc", hash: "esc-guide", name: "ESC Guide", color: "var(--esc)", needs: "Bluejay · AM32 · BLHeli_32",
-      desc: "Enter your motors and frame, get starting ESC and Betaflight settings with a source for every value.",
-      ar: "أدخل محركاتك ومقاس درونك، واحصل على إعدادات البداية للـ ESC و Betaflight، مع مصدر لكل قيمة.",
+      desc: "Starting ESC settings for your motors.",
+      ar: "إعدادات بداية للـ ESC حسب محركاتك.",
       tagline: "taglineEsc", footer: "footerEsc" },
   ];
   function renderToolList() {
