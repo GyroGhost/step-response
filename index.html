@@ -212,6 +212,18 @@ a.btn[hidden] { display: none; }
 .tool:hover .go i { transform: translateX(3px); }
 [dir="rtl"] .tool:hover .go i { transform: scaleX(-1) translateX(3px); }
 .tool:focus-visible { outline: 2px solid var(--tc); outline-offset: 2px; }
+.links { --lk: #4da3ff; margin-top: 28px; }
+:root[data-theme="light"] .links { --lk: #1f6fd1; }
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) .links { --lk: #1f6fd1; } }
+.lgrid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 10px; margin-top: 8px; align-items: start; }
+@media (max-width: 760px) { .lgrid { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+.lgroup { background: color-mix(in srgb, var(--lk) 10%, var(--panel)); border: 1px solid color-mix(in srgb, var(--lk) 40%, var(--line)); border-radius: 10px; padding: 10px 12px; }
+.lgroup h3 { margin: 0 0 8px; font: 700 12px var(--f-display); letter-spacing: .08em; text-transform: uppercase; color: var(--lk); }
+.lgroup ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.lgroup a { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 12.5px; font-weight: 500; color: var(--fg); text-decoration: none; background: var(--panel); border: 1px solid color-mix(in srgb, var(--lk) 30%, var(--line)); border-radius: 6px; padding: 5px 9px; direction: ltr; transition: border-color .15s, color .15s; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lgroup a::after { content: "↗"; font-size: 11px; color: var(--lk); }
+.lgroup a:hover { border-color: var(--lk); color: var(--lk); }
+.lgroup a:focus-visible { outline: 2px solid var(--lk); outline-offset: 2px; }
 @media (max-width: 600px) { .tool .d { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; } .tool .needs { display: none; } .tool .go { padding: 0 12px; } .intro h2 { font-size: 21px; } .home { padding-top: 16px; } }
 
 /* Noise Lab */
@@ -367,6 +379,10 @@ a.btn[hidden] { display: none; }
       <p data-i18n="homeIntro"></p>
     </div>
     <nav class="tools" id="toolList" aria-label="Tools"></nav>
+    <section class="links" aria-labelledby="linksH">
+      <div class="label" id="linksH" data-i18n="linksH"></div>
+      <div class="lgrid" id="linkGroups"></div>
+    </section>
   </section>
 
   <div class="bench" id="bench">
@@ -1760,6 +1776,7 @@ var GGCheck = (function () {
       egBf_motor_poles: (v) => "has to match your motor (" + v + ") or the RPM filter lands on the wrong frequency.", egBf_dshot_idle_value: (v) => "motor idle " + (v / 100) + "% from the Bluejay table.",
       taglineEsc: "Enter your motors and frame, get starting ESC and Betaflight settings.",
       footerEsc: "Starting values from the Bluejay wiki and common practice; values from an official page link to it. Settings with no clear value are left at default.",
+      linksH: "Useful links",
       homeTools: "Tools", openTool: "Open", back: "All tools", taglineHome: "Free FPV tools for Betaflight and EdgeTX.",
       footerHome: "Made by GyroGhost. Open source under GPL-3.0.",
       open: "Open BBL logs", lang: "عربي", clear: "Clear all", cleared: "All logs cleared. Open new ones.",
@@ -1955,6 +1972,7 @@ var GGCheck = (function () {
       egBf_motor_poles: (v) => "يجب أن يطابق محركك (" + v + ")، وإلا يعمل الـ RPM filter على تردد خاطئ.", egBf_dshot_idle_value: (v) => "سرعة المحرك في وضع الخمول " + (v / 100) + "% من جدول Bluejay.",
       taglineEsc: "أدخل محركات درونك ومقاسه، واحصل على إعدادات بداية للـ ESC و Betaflight.",
       footerEsc: "قيم بداية من الويكي الرسمي لـ Bluejay ومن الممارسة الشائعة، والقيم المأخوذة من صفحة رسمية معها رابطها. الإعدادات التي ليس لها قيمة واضحة تبقى على الافتراضي.",
+      linksH: "روابط مهمة",
       homeTools: "الأدوات", openTool: "افتح", back: "كل الأدوات", taglineHome: "أدوات FPV مجانية لـ Betaflight و EdgeTX.",
       footerHome: "من تطوير GyroGhost. مفتوحة المصدر برخصة GPL-3.0.",
       open: "افتح ملفات BBL", lang: "English", clear: "مسح الكل", cleared: "تم مسح كل السجلات، افتح سجلات جديدة.",
@@ -3104,7 +3122,25 @@ var GGCheck = (function () {
       ar: "إعدادات بداية للـ ESC حسب محركاتك.",
       tagline: "taglineEsc", footer: "footerEsc" },
   ];
+  // Official links only. Checked against each project's own site (Dec 2026).
+  const LINKS = [
+    { h: "Betaflight", items: [["Betaflight App", "https://app.betaflight.com/"]] },
+    { h: "EdgeTX", items: [["EdgeTX Buddy", "https://buddy.edgetx.org/"]] },
+    { h: "ExpressLRS", items: [["ELRS Web Flasher", "https://expresslrs.github.io/web-flasher/"]] },
+    { h: "ESC", items: [["ESC Configurator", "https://esc-configurator.com/"]] },
+  ];
+  function renderLinks() {
+    const box = $("linkGroups"); if (!box || box.childElementCount) return;
+    LINKS.forEach((g) => {
+      const d = document.createElement("div"); d.className = "lgroup";
+      const h = document.createElement("h3"); h.textContent = g.h; d.appendChild(h);
+      const ul = document.createElement("ul");
+      g.items.forEach(([n, u]) => { const li = document.createElement("li"), a = document.createElement("a"); a.href = u; a.target = "_blank"; a.rel = "noopener"; a.textContent = n; li.appendChild(a); ul.appendChild(li); });
+      d.appendChild(ul); box.appendChild(d);
+    });
+  }
   function renderToolList() {
+    renderLinks();
     const nav = $("toolList"); nav.textContent = "";
     const h = document.createElement("div"); h.className = "label"; h.textContent = t("homeTools"); nav.appendChild(h);
     TOOLS.forEach((x, i) => {
