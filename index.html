@@ -2893,7 +2893,9 @@ var GGCheck = (function () {
   const EG_SRC = {
     bjSetup: ["Bluejay wiki: Setup", "https://github.com/bird-sanctuary/bluejay/wiki/Setup"],
     bjSet: ["Bluejay wiki: Settings", "https://github.com/bird-sanctuary/bluejay/wiki/Settings"],
-    hwAm32: ["Hobbywing: AM32 settings (JDRotor)", "https://support.hobbywingdirect.com/hc/en-us/articles/41425866011923"],
+    amWiki: ["AM32 wiki: ESC settings", "https://wiki.am32.ca/guides/ESC-Settings-Explained.html"],
+    amRel: ["AM32 releases", "https://github.com/am32-firmware/AM32/releases"],
+    amEeprom: ["AM32 wiki: EEPROM defaults", "https://wiki.am32.ca/development/Open-ESC-EEPROM-Format.html"],
     bjReadme: ["Bluejay README", "https://github.com/bird-sanctuary/bluejay"],
   };
   // Bluejay wiki Setup page, 1S/2S table (startup power min/max, Betaflight motor idle %)
@@ -2921,9 +2923,9 @@ var GGCheck = (function () {
         "BLHeli_S الأصلي لا يرسل سرعة المحركات، لذلك لا يعمل الـ RPM filter في Betaflight. حدّث الـ ESC إلى Bluejay (مجاني ويعمل على نفس الـ ESC) من موقع esc-configurator.com. الإعدادات التالية خاصة بـ Bluejay."), src: "bjReadme" });
       if (s.cells >= 3) {
         const v = s.cells >= 4 ? [1010, 1020] : [1020, 1040];
-        add("Min / Max Startup Power", v[0] + " / " + v[1], L("From the official Bluejay table for " + (s.cells >= 4 ? "4S and above" : "3S") + ".", "من جدول Bluejay الرسمي لبطاريات " + (s.cells >= 4 ? "4S وأعلى" : "3S") + "."), "bjSetup");
+        add("Min / Max Startup Power", v[0] + " / " + v[1], L("From the Bluejay table.", "من جدول Bluejay."), "bjSetup");
         idle = 5.5;
-        add("PWM Frequency", "48 kHz", L("A common, safe choice. In Bluejay you pick it when you flash, so changing it means flashing again.", "اختيار شائع وآمن. في Bluejay تختاره أثناء التحديث، فتغييره يحتاج تحديثاً جديداً."), null);
+        add("PWM Frequency", "48 kHz", L("Safe choice. Set it when you flash.", "قيمة آمنة، تختارها وقت التحديث."), null);
       } else {
         const dtN = +s.dt;
         const pool = EG_BJ_SMALL.filter((r) => (dtN >= 50 ? r.hiDt : !r.hiDt));
@@ -2932,8 +2934,8 @@ var GGCheck = (function () {
         const pick = (same.length ? same : pool).slice().sort((a, b) => Math.abs(a.kv - s.kv) - Math.abs(b.kv - s.kv))[0];
         const exact = same.length && Math.abs(pick.kv - s.kv) / pick.kv <= 0.1;
         add("Min / Max Startup Power", pick.min + " / " + pick.max,
-          L("Bluejay table row: " + pick.size + " " + pick.kv + "KV, deadtime " + pick.dt + ".", "من صف جدول Bluejay: محرك " + pick.size + " بسرعة " + pick.kv + "KV و deadtime " + pick.dt + "."), "bjSetup");
-        add("PWM Frequency", pick.freq, L("The frequency that table row was tested with.", "التردد الذي جُرّب عليه هذا الصف من الجدول."), "bjSetup");
+          L("Bluejay table: " + pick.size + " " + pick.kv + "KV.", "من جدول Bluejay: " + pick.size + " " + pick.kv + "KV."), "bjSetup");
+        add("PWM Frequency", pick.freq, L("Tested with this table row.", "مجرّبة مع هذا الصف من الجدول."), "bjSetup");
         idle = pick.idle;
         if (!exact) notes.push({ kind: "warn", text: L(
           "Your motor isn't in the Bluejay table, so this is the closest row. Start with it and test without props first.",
@@ -2945,27 +2947,31 @@ var GGCheck = (function () {
           "Bluejay warns: using the high deadtime values on a low deadtime ESC, or above 1S/2S, leaves the motors without protection.",
           "تحذير من Bluejay: استخدام قيم الـ deadtime العالي على ESC قيمته منخفضة، أو على بطارية أعلى من 1S/2S، يترك المحركات بدون حماية."), src: "bjSetup" });
       }
-      add("PWM Dithering", "ON", L("Bluejay recommends leaving it on, especially above 24 kHz.", "ينصح Bluejay بتركه مفعّلاً، خصوصاً فوق 24 kHz."), "bjSet");
-      keep("RPM Power Protection", L("Lower values cut power spikes but also acceleration and top speed.", "القيم الأقل تقلل قفزات الطاقة، لكنها تقلل التسارع والسرعة القصوى أيضاً."), "bjSet");
-      keep("Motor Timing", L("Higher timing desyncs less and gives more power, at the cost of efficiency.", "الـ Timing الأعلى يقلل الـ Desync ويعطي قوة أكبر، لكن على حساب الكفاءة."), "bjSet");
-      keep("Demag Compensation", L("How hard power is cut during demagnetization. Raise it only if you get desyncs.", "يحدد قوة قطع الطاقة أثناء الـ demagnetization. ارفعه فقط إذا ظهر عندك Desync."), "bjSet");
-      add("Temperature Protection / Power Rating", "2S+", L("Temperature protection is off by default. Set the power rating to 2S+ unless the board is 1S-only.", "حماية الحرارة مطفأة افتراضياً. اضبط الـ Power Rating على 2S+ إلا إذا كانت اللوحة للـ 1S فقط."), "bjSetup");
+      add("PWM Dithering", "ON", L("Keep on.", "اتركه مفعّلاً."), "bjSet");
+      keep("RPM Power Protection", L("Lower = smoother, less punch.", "أقل = أنعم، لكن قوة أقل."), "bjSet");
+      keep("Motor Timing", L("Raise only for desyncs.", "ارفعه فقط عند الـ Desync."), "bjSet");
+      keep("Demag Compensation", L("Raise only for desyncs.", "ارفعه فقط عند الـ Desync."), "bjSet");
+      add("Temperature Protection / Power Rating", "2S+", L("2S+ unless the board is 1S only.", "2S+ إلا إذا كانت اللوحة 1S فقط."), "bjSetup");
     } else if (s.fw === "am32") {
-      add("Motor KV", String(s.kv), L("Must match your motor.", "يجب أن يطابق محركك."), null);
-      add("Motor Poles", String(poles), L("Must match your motor, and Betaflight's motor_poles.", "يجب أن يطابق محركك، ويطابق motor_poles في Betaflight."), null);
-      add("Timing Advance", "Auto", L("Hobbywing's AM32 guide uses Auto, and also tested 15° and 22.5°.", "دليل Hobbywing لـ AM32 يستخدم Auto، وجرّب أيضاً 15° و 22.5°."), "hwAm32");
-      add("PWM Frequency", "24 – 48 kHz", L("A common range for quads.", "مدى شائع في الدرونات."), null);
-      add("Variable PWM", "ON", L("Changes the PWM frequency with motor RPM.", "يغيّر تردد الـ PWM حسب سرعة المحرك."), null);
-      add("Complementary PWM", "ON", L("Recommended on for quads.", "يُنصح بتفعيله في الدرونات."), null);
-      add("Stuck Rotor Protection", "ON", L("Stops driving a motor that's stuck, e.g. caught on a branch.", "يوقف المحرك إذا علق، مثلاً في غصن شجرة."), null);
-      add("Stall Protection", "OFF", L("Made for RC crawlers. On a quad it raises throttle when a motor slows and can overheat it.", "مصمم لسيارات الـ Crawler. في الدرون يرفع الطاقة عندما يبطؤ المحرك وقد يسخّنه."), null);
-      add("Use Hall Sensors", "OFF", L("Not used on quad ESCs.", "غير مستخدم في ESC الدرونات."), null);
-      add("Protocol", "Auto", L("Lets the ESC detect DShot from Betaflight.", "يجعل الـ ESC يتعرف على الـ DShot من Betaflight تلقائياً."), null);
+      notes.push({ kind: "info", text: L(
+        "For AM32 2.22 (the latest release). Update the ESC first: older versions have fewer settings and different ranges.",
+        "هذه الإعدادات لـ AM32 2.22 (آخر إصدار). حدّث الـ ESC أولاً، لأن الإصدارات القديمة فيها إعدادات أقل ومدى مختلف."), src: "amRel" });
+      add("Motor KV", String(s.kv), L("Your motor's KV.", "KV محركك."), "amWiki");
+      add("Motor Poles", String(poles), L("Same as your motor and Betaflight.", "نفس محركك ونفس Betaflight."), "amWiki");
+      add("Timing Advance", "15°", L("Default. Raise only for desyncs.", "الافتراضي. ارفعه فقط عند الـ Desync."), "amEeprom");
+      add("PWM Frequency", "24 – 48 kHz", L("Default in the latest version.", "الافتراضي في آخر إصدار."), "amRel");
+      add("Variable PWM", "ON", L("Changes PWM with motor RPM.", "يغيّر الـ PWM حسب سرعة المحرك."), "amWiki");
+      add("Complementary PWM", "ON", L("Brakes when throttle drops.", "فرامل عند نزول الـ Throttle."), "amWiki");
+      add("Stuck Rotor Protection", "ON", L("Stops a stuck motor.", "يوقف المحرك إذا علق."), "amWiki");
+      add("Stall Protection", "OFF", L("For crawlers only.", "للـ Crawler فقط."), "amWiki");
+      add("Sinusoidal Startup", "OFF", L("For crawlers only.", "للـ Crawler فقط."), "amWiki");
+      add("Use Hall Sensors", "OFF", L("Not used on drones.", "غير مستخدم في الدرونات."), "amWiki");
+      keep("Brake / Ramp / Current limit", L("Newer options. Leave default.", "إعدادات أحدث، اتركها على الافتراضي."), "amRel");
     } else if (s.fw === "blheli_32") {
-      add("PWM Frequency (Low / High)", "48 kHz / 48 kHz", L("A safe choice for most builds, especially freestyle and cinematic.", "اختيار آمن لمعظم الدرونات، خصوصاً الفريستايل والتصوير."), null);
-      keep("Motor Timing", L("Raise it only if you get desyncs.", "ارفعه فقط إذا ظهر عندك Desync."), null);
-      keep("Demag Compensation", L("Set to High only if you get desyncs.", "اضبطه على High فقط إذا ظهر عندك Desync."), null);
-      keep("Rampup Power", L("Lower it only if you get desyncs.", "قلّله فقط إذا ظهر عندك Desync."), null);
+      add("PWM Frequency (Low / High)", "48 kHz / 48 kHz", L("Safe for most builds.", "آمنة لمعظم الدرونات."), null);
+      keep("Motor Timing", L("Raise only for desyncs.", "ارفعه فقط عند الـ Desync."), null);
+      keep("Demag Compensation", L("Set High only for desyncs.", "اضبطه High فقط عند الـ Desync."), null);
+      keep("Rampup Power", L("Lower only for desyncs.", "قلّله فقط عند الـ Desync."), null);
     }
     if (s.fw !== "am32") notes.push({ kind: "info", text: L(
       "If you get desyncs: set Demag to High, raise Motor Timing and lower Rampup Power.",
