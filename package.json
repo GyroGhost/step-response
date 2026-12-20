@@ -1,7 +1,7 @@
 {
   "name": "gyroghost-step-response",
   "version": "0.1.0",
-  "description": "Free in-browser PID step response and log comparison for Betaflight blackbox logs",
+  "description": "GyroGhost Lab: free in-browser Betaflight tools (Step Response, Noise Lab, Setup Check)",
   "license": "GPL-3.0-only",
   "private": true,
   "type": "module",

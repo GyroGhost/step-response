@@ -1,12 +1,13 @@
-# GyroGhost Step Response, Noise Lab & Setup Check
+# GyroGhost Lab
 
-Three free Betaflight tools in one page. Everything runs in your browser, so your logs never leave your device.
+Free Betaflight tools in one site. The home page lists every tool, one under the other; click a tool to open it. Everything runs in your browser, so your logs never leave your device.
 
 - **Step Response** – see how your quad reacts to stick input and whether your PIDs are tuned.
 - **Noise Lab** – see where your noise comes from and whether your filters are catching it.
 - **Setup Check** – paste your `diff all` and catch setup mistakes before the first flight.
 
-**Open Step Response:** https://gyroghost.github.io/step-response/
+**Open GyroGhost Lab:** https://gyroghost.github.io/step-response/
+**Open Step Response:** https://gyroghost.github.io/step-response/#step-response
 **Open Noise Lab:** https://gyroghost.github.io/step-response/#noise-lab
 **Open Setup Check:** https://gyroghost.github.io/step-response/#setup-check
 

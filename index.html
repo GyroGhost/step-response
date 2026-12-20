@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 </head>
 <body>
-<title>GyroGhost Step Response</title>
+<title>GyroGhost Lab</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
@@ -34,6 +34,7 @@
 /* each tool has its own colour: Step Response red, Noise Lab purple, Setup Check teal */
 .wrap.tab-noise { --accent: var(--noise); --accent-soft: var(--noise-soft); }
 .wrap.tab-check { --accent: var(--check); --accent-soft: var(--check-soft); }
+.wrap.tab-step { --accent: var(--step); }
 
 * { box-sizing: border-box; }
 body { background: var(--bg); color: var(--fg); font: 14px/1.5 var(--f-body); }
@@ -171,19 +172,45 @@ footer a { color: var(--fg); }
 .example-banner b { color: var(--fg); }
 @media (max-width: 600px) { .scope canvas { height: 260px; } }
 
-/* tool switcher: three cards under the header, each with a one-line English description */
-.tools { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 10px; margin-top: 16px; }
-.tools a { display: block; text-decoration: none; color: var(--muted); background: var(--panel); border: 1px solid var(--line);
-  border-radius: 10px; padding: 10px 14px; direction: ltr; text-align: left; }
-.tools a b { display: block; font: 700 15px var(--f-display); letter-spacing: .06em; text-transform: uppercase; color: var(--fg); }
-.tools a small { display: block; font-size: 12.5px; line-height: 1.4; margin-top: 2px; }
-.tools a:hover { border-color: var(--muted); }
-.tools a[data-tab="step"] { --tc: var(--step); } .tools a[data-tab="noise"] { --tc: var(--noise); } .tools a[data-tab="check"] { --tc: var(--check); }
-.tools a b::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 2px; background: var(--tc); margin-right: 8px; vertical-align: 1px; }
-.tools a[aria-current="page"] { border-color: var(--tc); box-shadow: inset 0 -3px 0 var(--tc); }
-.tools a[aria-current="page"] b { color: var(--tc); }
-.tools a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-@media (max-width: 600px) { .tools { grid-template-columns: minmax(0,1fr); } }
+/* home page: short intro, then every tool stacked one under the other. New tools are added to TOOLS in the script. */
+.brand h1 a { color: inherit; text-decoration: none; }
+.brand h1 a:hover span { filter: brightness(1.15); }
+.brand h1 .crumb { color: var(--accent); }
+.brand h1 .crumb::before { content: " / "; color: var(--muted); font-weight: 500; }
+.brand h1 .crumb:empty { display: none; }
+a.btn { text-decoration: none; display: inline-block; }
+a.btn[hidden] { display: none; }
+#backBtn::before { content: "←"; margin-inline-end: 8px; }
+[dir="rtl"] #backBtn::before { content: "→"; }
+.wrap.tab-home #tagline { display: none; }
+.home[hidden], .bench[hidden] { display: none; }
+.home { max-width: 880px; margin: 0 auto; padding-top: 34px; }
+.intro h2 { font: 700 30px/1.15 var(--f-display); letter-spacing: .01em; margin: 0 0 10px; text-wrap: balance; }
+.intro h2 span { color: var(--accent); }
+.intro p { margin: 0; color: var(--muted); font-size: 15px; max-width: 62ch; }
+.intro .facts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; padding: 0; list-style: none; }
+.intro .facts li { font-size: 12.5px; color: var(--fg); background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; }
+.tools { display: flex; flex-direction: column; gap: 12px; margin-top: 28px; }
+.tools .label { margin-bottom: -2px; }
+.tool { --tc: var(--accent); display: grid; grid-template-columns: 6px minmax(0,1fr) auto; align-items: stretch; text-decoration: none; color: var(--muted);
+  background: var(--panel); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; transition: border-color .15s, transform .15s, background .15s; }
+.tool::before { content: ""; background: var(--tc); }
+.tool .body { padding: 16px 18px; min-width: 0; direction: ltr; text-align: left; }
+.tool .num { font: 500 11.5px var(--f-mono); color: var(--muted); letter-spacing: .08em; }
+.tool b { display: block; font: 700 19px/1.2 var(--f-display); letter-spacing: .06em; text-transform: uppercase; color: var(--fg); margin-top: 2px; }
+.tool small { display: block; font-size: 13.5px; line-height: 1.45; margin-top: 4px; }
+.tool .ar { margin: 6px 0 0; font-size: 14px; line-height: 1.6; color: var(--fg); direction: rtl; text-align: right; }
+.tool .ar em { font-style: normal; font-weight: 600; color: var(--tc); unicode-bidi: isolate; }
+.tool .needs { display: inline-block; margin-top: 10px; font: 500 11.5px var(--f-mono); color: var(--tc); border: 1px solid var(--tc); border-radius: 5px; padding: 1px 7px; }
+.tool .go { display: flex; align-items: center; padding: 0 22px; font: 600 13px var(--f-display); letter-spacing: .08em; text-transform: uppercase; color: var(--tc); white-space: nowrap; }
+[dir="rtl"] .tool .go { flex-direction: row-reverse; }
+.tool .go i { font-style: normal; font-size: 18px; margin-inline-start: 8px; transition: transform .15s; }
+[dir="rtl"] .tool .go i { margin-inline-start: 0; margin-inline-end: 8px; transform: scaleX(-1); }
+.tool:hover { border-color: var(--tc); background: var(--panel-2); }
+.tool:hover .go i { transform: translateX(3px); }
+[dir="rtl"] .tool:hover .go i { transform: scaleX(-1) translateX(3px); }
+.tool:focus-visible { outline: 2px solid var(--tc); outline-offset: 2px; }
+@media (max-width: 600px) { .tool { grid-template-columns: 5px minmax(0,1fr); } .tool .go { grid-column: 2; padding: 0 18px 14px; } .intro h2 { font-size: 24px; } }
 
 /* Noise Lab */
 .sel { display: inline-flex; gap: 8px; align-items: center; font-size: 13px; color: var(--muted); }
@@ -254,19 +281,23 @@ footer a { color: var(--fg); }
       <circle cx="17.5" cy="18.5" r="1.4" fill="var(--bg)"/><circle cx="22.5" cy="18.5" r="1.4" fill="var(--bg)"/>
     </svg>
     <div class="brand">
-      <h1>GyroGhost <span id="toolName">Step Response</span></h1>
+      <h1><a href="#" id="homeLink">GyroGhost <span>Lab</span></a><span class="crumb" id="toolName"></span></h1>
       <p id="tagline" data-i18n="tagline"></p>
     </div>
     <div class="spacer"></div>
+    <a class="btn" id="backBtn" href="#" data-i18n="back"></a>
     <button class="btn" id="langBtn" type="button" lang="ar"></button>
     <button class="btn primary" id="openBtn" type="button" data-i18n="open"></button>
     <input type="file" id="file" accept=".bbl,.bfl,.txt,.BBL,.BFL" multiple hidden>
   </header>
-  <nav class="tools" aria-label="Tools">
-    <a href="#step-response" data-tab="step"><b>Step Response</b><small>See how your quad reacts to stick input and whether your PIDs are tuned.</small></a>
-    <a href="#noise-lab" data-tab="noise"><b>Noise Lab</b><small>See where your noise comes from and whether your filters are catching it.</small></a>
-    <a href="#setup-check" data-tab="check"><b>Setup Check</b><small>Paste your diff all and catch setup mistakes before the first flight.</small></a>
-  </nav>
+  <section class="home" id="homeView" hidden>
+    <div class="intro">
+      <h2 data-i18n="homeH"></h2>
+      <p data-i18n="homeIntro"></p>
+      <ul class="facts"><li data-i18n="homeF1"></li><li data-i18n="homeF2"></li></ul>
+    </div>
+    <nav class="tools" id="toolList" aria-label="Tools"></nav>
+  </section>
 
   <div class="bench" id="bench">
     <aside class="rack">
@@ -1551,6 +1582,10 @@ var GGCheck = (function () {
       rFFTrack: "Gyro doesn't follow the stick on this axis. Check the PID values and that this was a real flight.",
       rGood: "Looks good, nothing to change on this axis.",
       tagline: "Free PID step response & log comparison for Betaflight blackbox logs. Runs in your browser — logs never leave your device.",
+      homeH: "Tools for tuning and setting up your quad", homeIntro: "Free Betaflight tools. Pick a tool below to open it.",
+      homeF1: "Free", homeF2: "Runs in your browser",
+      homeTools: "Tools", openTool: "Open", back: "All tools", taglineHome: "Free Betaflight tools that run in your browser.",
+      footerHome: "Made by GyroGhost. Open source under GPL-3.0.",
       open: "Open BBL logs", lang: "عربي", clear: "Clear all", cleared: "All logs cleared. Open new ones.",
       dropT: "Drop .BBL / .BFL files here", dropS: "Add several logs to overlay them — e.g. before and after a tune change.",
       loaded: "Loaded logs",
@@ -1717,6 +1752,10 @@ var GGCheck = (function () {
       rFFTrack: "الجايرو لا يتبع عصا التحكم على هذا المحور. راجع قيم الـ PID وتأكد أن السجل لطيران حقيقي.",
       rGood: "ممتاز، لا يحتاج هذا المحور إلى تعديل.",
       tagline: "أداة مجانية تحلل سجلات الطيران (Blackbox) في Betaflight، وتعرض الـ Step Response وتقارن بين أكثر من سجل. تعمل داخل المتصفح، وملفاتك لا تغادر جهازك.",
+      homeH: "أدوات لضبط وتجهيز طائرتك", homeIntro: "أدوات مجانية لـ Betaflight. اختر أداة من القائمة لفتحها.",
+      homeF1: "مجانية", homeF2: "تعمل داخل المتصفح",
+      homeTools: "الأدوات", openTool: "افتح", back: "كل الأدوات", taglineHome: "أدوات Betaflight مجانية تعمل داخل المتصفح.",
+      footerHome: "من تطوير GyroGhost. مفتوحة المصدر برخصة GPL-3.0.",
       open: "افتح ملفات BBL", lang: "English", clear: "مسح الكل", cleared: "تم مسح كل السجلات، افتح سجلات جديدة.",
       dropT: "اسحب ملفات BBL أو BFL إلى هنا", dropS: "أضف أكثر من سجل للمقارنة بينها، مثلاً قبل تعديل الـ PID وبعده.",
       loaded: "سجلات الطيران",
@@ -2630,27 +2669,59 @@ var GGCheck = (function () {
   $("ckText").addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); runCheck(); } });
   $("ckText").addEventListener("paste", () => setTimeout(runCheck, 0));
 
-  // ---------- tool tabs (#step-response / #noise-lab) ----------
+  // ---------- home page + tools ----------
+  // To add a tool: add one entry here (in the order it should appear) and its view.
+  const TOOLS = [
+    { tab: "step", hash: "step-response", name: "Step Response", color: "var(--step)", needs: ".BBL / .BFL",
+      desc: "See how your quad reacts to stick input and whether your PIDs are tuned.",
+      ar: "اعرف كيف تستجيب طائرتك لحركة عصا التحكم، وهل قيم الـ PID مضبوطة. افتح سجل Blackbox وقارن بين أكثر من سجل قبل التعديل وبعده.", tagline: "tagline", footer: "footer" },
+    { tab: "noise", hash: "noise-lab", name: "Noise Lab", color: "var(--noise)", needs: ".BBL / .BFL",
+      desc: "See where your noise comes from and whether your filters are catching it.",
+      ar: "اعرف من أين تأتي الضوضاء في طائرتك، وهل الفلاتر تزيلها. تعرض خريطة الضوضاء مقابل الـ Throttle مع خطوط سرعة المحركات.", tagline: "taglineNoise", footer: "footerNoise" },
+    { tab: "check", hash: "setup-check", name: "Setup Check", color: "var(--check)", needs: "diff all",
+      desc: "Paste your diff all and catch setup mistakes before the first flight.",
+      ar: "الصق ناتج diff all من Betaflight، وتكشف لك الأداة أخطاء الإعداد الشائعة قبل أول طيران.", tagline: "taglineCheck", footer: "footerCheck" },
+  ];
+  function renderToolList() {
+    const nav = $("toolList"); nav.textContent = "";
+    const h = document.createElement("div"); h.className = "label"; h.textContent = t("homeTools"); nav.appendChild(h);
+    TOOLS.forEach((x, i) => {
+      const a = document.createElement("a");
+      a.className = "tool"; a.href = "#" + x.hash; a.style.setProperty("--tc", x.color);
+      a.innerHTML = '<div class="body"><span class="num"></span><b></b><small></small><span class="needs"></span></div><div class="go"><span></span><i>→</i></div>';
+      a.querySelector(".num").textContent = String(i + 1).padStart(2, "0");
+      a.querySelector("b").textContent = x.name;
+      a.querySelector("small").textContent = x.desc;
+      if (lang === "ar" && x.ar) { const p = document.createElement("p"); p.className = "ar"; LATIN.lastIndex = 0; let last = 0, m;
+        while ((m = LATIN.exec(x.ar))) { p.append(x.ar.slice(last, m.index)); const em = document.createElement("em"); em.textContent = m[0]; p.append(em); last = m.index + m[0].length; }
+        p.append(x.ar.slice(last)); a.querySelector("small").after(p); }
+      a.querySelector(".needs").textContent = x.needs;
+      a.querySelector(".go span").textContent = t("openTool");
+      nav.appendChild(a);
+    });
+  }
   function setTab(tab) {
-    state.tab = tab === "noise" || tab === "check" ? tab : "step";
-    const noise = state.tab === "noise", check = state.tab === "check";
-    const name = check ? "Setup Check" : noise ? "Noise Lab" : "Step Response";
-    $("stepView").hidden = noise || check; $("noiseView").hidden = !noise;
-    $("bench").hidden = check; $("checkView").hidden = !check; $("openBtn").hidden = check;
-    $("wrap").classList.toggle("tab-noise", noise);
-    $("wrap").classList.toggle("tab-check", check);
-    $("toolName").textContent = name;
-    $("tagline").dataset.i18n = check ? "taglineCheck" : noise ? "taglineNoise" : "tagline";
-    $("footerTxt").dataset.i18n = check ? "footerCheck" : noise ? "footerNoise" : "footer";
+    const tool = TOOLS.find((x) => x.tab === tab);
+    state.tab = tool ? tool.tab : "home";
+    const home = state.tab === "home", noise = state.tab === "noise", check = state.tab === "check";
+    $("homeView").hidden = !home;
+    $("stepView").hidden = state.tab !== "step"; $("noiseView").hidden = !noise;
+    $("bench").hidden = home || check; $("checkView").hidden = !check;
+    $("openBtn").hidden = home || check; $("backBtn").hidden = home;
+    ["home", "step", "noise", "check"].forEach((k) => $("wrap").classList.toggle("tab-" + k, state.tab === k));
+    $("toolName").textContent = tool ? tool.name : "";
+    $("tagline").dataset.i18n = tool ? tool.tagline : "taglineHome";
+    $("footerTxt").dataset.i18n = tool ? tool.footer : "footerHome";
     document.querySelector("#drop small").dataset.i18n = noise ? "dropSNoise" : "dropS";
-    document.title = "GyroGhost " + name;
-    document.querySelectorAll(".tools a").forEach((x) => { if (x.dataset.tab === state.tab) x.setAttribute("aria-current", "page"); else x.removeAttribute("aria-current"); });
+    document.title = tool ? tool.name + " · GyroGhost Lab" : "GyroGhost Lab";
+    window.scrollTo(0, 0);
     render();
   }
-  const tabFromHash = () => (/noise/i.test(location.hash) ? "noise" : /check/i.test(location.hash) ? "check" : "step");
+  const tabFromHash = () => { const h = location.hash.replace(/^#/, "").toLowerCase(); const x = TOOLS.find((x) => x.hash === h); return x ? x.tab : "home"; };
   window.addEventListener("hashchange", () => setTab(tabFromHash()));
 
   function render() {
+    if (state.tab === "home") { renderToolList(); applyLang(); return; }
     applyLang();
     if (state.tab === "check") { renderCheck(); return; }
     renderRack();
@@ -2685,6 +2756,7 @@ var GGCheck = (function () {
   document.addEventListener("drop", (e) => {
     const files = e.dataTransfer && e.dataTransfer.files;
     if (state.tab === "check") { $("ckText").classList.remove("over"); if (files && files[0]) ckReadFile(files[0]); return; }
+    if (state.tab === "home") { if (!files || !files.length) return; location.hash = "#step-response"; }
     addFiles(files);
   });
   window.addEventListener("resize", () => { if (state.tab === "noise") drawNoise(); else if (state.tab === "step") drawAll(); });
