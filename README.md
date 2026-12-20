@@ -1,15 +1,17 @@
 # GyroGhost Lab
 
-Free Betaflight tools in one site. The home page lists every tool, one under the other; click a tool to open it. Everything runs in your browser, so your logs never leave your device.
+Free FPV tools for Betaflight and EdgeTX in one site. The home page lists every tool, one under the other; click a tool to open it. The web tools run in your browser, so your logs never leave your device.
 
 - **Step Response** – see how your quad reacts to stick input and whether your PIDs are tuned.
 - **Noise Lab** – see where your noise comes from and whether your filters are catching it.
 - **Setup Check** – paste your `diff all` and catch setup mistakes before the first flight.
+- **GG Link** – an ExpressLRS link monitor widget for EdgeTX colour radios (live LQ / RSSI, flight summary, flight log), plus a reader for its `GGLink.csv` flight log.
 
 **Open GyroGhost Lab:** https://gyroghost.github.io/step-response/
 **Open Step Response:** https://gyroghost.github.io/step-response/#step-response
 **Open Noise Lab:** https://gyroghost.github.io/step-response/#noise-lab
 **Open Setup Check:** https://gyroghost.github.io/step-response/#setup-check
+**Open GG Link:** https://gyroghost.github.io/step-response/#gglink
 
 ## What it does
 
