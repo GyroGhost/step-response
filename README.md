@@ -6,12 +6,14 @@ Free FPV tools for Betaflight and EdgeTX in one site. The home page lists every 
 - **Noise Lab** – see where your noise comes from and whether your filters are catching it.
 - **Setup Check** – paste your `diff all` and catch setup mistakes before the first flight.
 - **GG Link** – an ExpressLRS link monitor widget for EdgeTX colour radios (live LQ / RSSI, flight summary, flight log), plus a reader for its `GGLink.csv` flight log.
+- **ESC Guide** – enter your motors and frame, get starting ESC settings (Bluejay, AM32, BLHeli_32) and Betaflight CLI lines, with a source for every value.
 
 **Open GyroGhost Lab:** https://gyroghost.github.io/step-response/
 **Open Step Response:** https://gyroghost.github.io/step-response/#step-response
 **Open Noise Lab:** https://gyroghost.github.io/step-response/#noise-lab
 **Open Setup Check:** https://gyroghost.github.io/step-response/#setup-check
 **Open GG Link:** https://gyroghost.github.io/step-response/#gglink
+**Open ESC Guide:** https://gyroghost.github.io/step-response/#esc-guide
 
 ## What it does
 
