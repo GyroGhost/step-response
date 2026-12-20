@@ -8,7 +8,7 @@
   --bg: #0d1014; --panel: #151a20; --panel-2: #1b2129; --line: #2a323c; --grid: #222a33;
   --fg: #e6eaef; --muted: #8b96a3; --accent: #e5383b; --accent-soft: rgba(229,56,59,.14);
   --good: #3fb68b; --warn: #e3a33b; --bad: #e5383b;
-  --step: #e5383b; --noise: #9b7bff; --noise-soft: rgba(155,123,255,.16); --check: #2ec4b6; --check-soft: rgba(46,196,182,.14); --harm: #ff4d5a;
+  --step: #e5383b; --noise: #9b7bff; --noise-soft: rgba(155,123,255,.16); --check: #2ec4b6; --check-soft: rgba(46,196,182,.14); --link: #f2b632; --link-soft: rgba(242,182,50,.14); --lq: #3cdc6e; --harm: #ff4d5a;
   --f-display: "Chakra Petch", "IBM Plex Sans Arabic", "Segoe UI", system-ui, sans-serif;
   --f-body: "IBM Plex Sans", "IBM Plex Sans Arabic", "Segoe UI", system-ui, sans-serif;
   --f-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
@@ -18,16 +18,17 @@
   --bg: #f3f5f7; --panel: #ffffff; --panel-2: #eef1f4; --line: #d6dce3; --grid: #e7ebef;
   --fg: #141a21; --muted: #5d6874; --accent: #c8262a; --accent-soft: rgba(200,38,42,.09);
   --good: #1f8a63; --warn: #a96d0c; --bad: #c8262a; color-scheme: light;
-  --step: #c8262a; --noise: #6a46d6; --noise-soft: rgba(106,70,214,.10); --check: #0f8f84; --check-soft: rgba(15,143,132,.10); --harm: #e0202f; } }
+  --step: #c8262a; --noise: #6a46d6; --noise-soft: rgba(106,70,214,.10); --check: #0f8f84; --check-soft: rgba(15,143,132,.10); --link: #b07d07; --link-soft: rgba(176,125,7,.10); --lq: #1f9a4f; --harm: #e0202f; } }
 :root[data-theme="light"] {
   --bg: #f3f5f7; --panel: #ffffff; --panel-2: #eef1f4; --line: #d6dce3; --grid: #e7ebef;
   --fg: #141a21; --muted: #5d6874; --accent: #c8262a; --accent-soft: rgba(200,38,42,.09);
   --good: #1f8a63; --warn: #a96d0c; --bad: #c8262a; color-scheme: light;
-  --step: #c8262a; --noise: #6a46d6; --noise-soft: rgba(106,70,214,.10); --check: #0f8f84; --check-soft: rgba(15,143,132,.10); --harm: #e0202f; }
+  --step: #c8262a; --noise: #6a46d6; --noise-soft: rgba(106,70,214,.10); --check: #0f8f84; --check-soft: rgba(15,143,132,.10); --link: #b07d07; --link-soft: rgba(176,125,7,.10); --lq: #1f9a4f; --harm: #e0202f; }
 /* each tool has its own colour: Step Response red, Noise Lab purple, Setup Check teal */
 .wrap.tab-noise { --accent: var(--noise); --accent-soft: var(--noise-soft); }
 .wrap.tab-check { --accent: var(--check); --accent-soft: var(--check-soft); }
 .wrap.tab-step { --accent: var(--step); }
+.wrap.tab-link { --accent: var(--link); --accent-soft: var(--link-soft); }
 
 * { box-sizing: border-box; }
 body { background: var(--bg); color: var(--fg); font: 14px/1.5 var(--f-body); }
@@ -263,6 +264,39 @@ a.btn[hidden] { display: none; }
 .ck-manual input:checked + span { color: var(--muted); text-decoration: line-through; }
 .ck-preset { margin-top: 14px; font-size: 13px; color: var(--muted); background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; }
 .ck-preset a { color: var(--accent); }
+/* GG Link */
+.gl[hidden] { display: none; }
+.gl { display: grid; grid-template-columns: 380px minmax(0,1fr); gap: 20px; margin-top: 20px; align-items: start; }
+@media (max-width: 900px) { .gl { grid-template-columns: minmax(0,1fr); } }
+.gl-side { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.gl-card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; font-size: 13.5px; }
+.gl-card h3 { font: 600 12px var(--f-display); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px; }
+.gl-card p { margin: 0 0 8px; } .gl-card p:last-child { margin-bottom: 0; }
+.gl-card .btn { margin-top: 4px; }
+.gl-card .ver { font: 12px var(--f-mono); color: var(--muted); margin-inline-start: 8px; }
+.gl-card ol, .gl-card ul { margin: 0; padding-inline-start: 20px; display: grid; gap: 6px; }
+.gl-card code { font: 12px var(--f-mono); background: var(--panel-2); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; unicode-bidi: isolate; direction: ltr; }
+.gl-card em { font-style: normal; font-weight: 600; color: var(--accent); unicode-bidi: isolate; }
+.gl-card dl { display: grid; grid-template-columns: max-content minmax(0,1fr); gap: 4px 12px; margin: 0; }
+.gl-card dt { font: 12px var(--f-mono); color: var(--fg); direction: ltr; }
+.gl-card dd { margin: 0; color: var(--muted); }
+.gl-main { min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+.gl-sum { display: flex; flex-wrap: wrap; gap: 8px; }
+.gl-sum .pill { display: inline-flex; align-items: baseline; gap: 6px; font: 600 12px var(--f-display); letter-spacing: .06em; text-transform: uppercase; border: 1px solid var(--line); background: var(--panel); border-radius: 8px; padding: 6px 12px; color: var(--muted); }
+.gl-sum .pill b { direction: ltr; text-transform: none; font-size: 15px; color: var(--fg); unicode-bidi: isolate; }
+.gl-sum .pill.bad b { color: var(--bad); }
+.gl-chart { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+.gl-chart canvas { width: 100%; height: 240px; display: block; }
+.gl-leg { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 12.5px; color: var(--muted); margin-top: 8px; }
+.gl-leg i { display: inline-block; width: 12px; height: 10px; border-radius: 2px; margin-inline-end: 6px; vertical-align: -1px; }
+.gl-tbl { width: 100%; border-collapse: collapse; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; font: 12.5px var(--f-mono); }
+.gl-tbl th { font: 600 11px var(--f-display); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); text-align: start; padding: 8px 10px; border-bottom: 1px solid var(--line); background: var(--panel-2); }
+.gl-tbl td { padding: 7px 10px; border-bottom: 1px solid var(--grid); direction: ltr; text-align: left; }
+[dir="rtl"] .gl-tbl td { text-align: right; }
+.gl-tbl tr:last-child td { border-bottom: 0; }
+.gl-tbl td.bad { color: var(--bad); font-weight: 600; }
+.gl-tblwrap { overflow-x: auto; }
+.gl-filter { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 
@@ -430,6 +464,51 @@ a.btn[hidden] { display: none; }
     </div>
   </section>
 
+  <section class="gl" id="linkView" hidden>
+    <div class="gl-side">
+      <div class="gl-card">
+        <h3 data-i18n="glDlH"></h3>
+        <p data-i18n="glDlP"></p>
+        <a class="btn primary" href="downloads/GGLink-v1.0.0.zip" download data-i18n="glDl"></a><span class="ver">v1.0.0 · Lua · GPL-3.0</span>
+      </div>
+      <div class="gl-card">
+        <h3 data-i18n="glInstH"></h3>
+        <ol class="gl-how"><li data-i18n-html="glI1"></li><li data-i18n-html="glI2"></li><li data-i18n-html="glI3"></li><li data-i18n-html="glI4"></li></ol>
+      </div>
+      <div class="gl-card">
+        <h3 data-i18n="glOptH"></h3>
+        <dl><dt>EndDelay</dt><dd data-i18n="glOpt1"></dd><dt>SaveLog</dt><dd data-i18n-html="glOpt2"></dd></dl>
+      </div>
+      <div class="gl-card">
+        <h3 data-i18n="glReqH"></h3>
+        <ul class="gl-how"><li data-i18n="glR1"></li><li data-i18n="glR2"></li></ul>
+      </div>
+    </div>
+    <div class="gl-main">
+      <div class="gl-card">
+        <h3 data-i18n="glReadH"></h3>
+        <p class="gl-how" data-i18n-html="glReadP"></p>
+        <div class="ck-btns">
+          <button class="btn primary" id="glOpen" type="button" data-i18n="glOpen"></button>
+          <button class="btn" id="glEx" type="button" data-i18n="ckEx"></button>
+          <button class="btn" id="glClear" type="button" data-i18n="ckClear"></button>
+          <input type="file" id="glFile" accept=".csv,text/csv" hidden>
+        </div>
+        <div class="status" id="glStatus" aria-live="polite"></div>
+      </div>
+      <div class="nl-empty" id="glEmpty" data-i18n-html="glEmpty"></div>
+      <div id="glBody" hidden>
+        <div class="gl-filter"><label class="sel"><span data-i18n="glModel"></span> <select id="glModelSel"></select></label></div>
+        <div class="gl-sum" id="glSum" style="margin-top:12px"></div>
+        <div class="gl-chart" style="margin-top:12px">
+          <canvas id="glCanvas" aria-label="LQ per flight"></canvas>
+          <div class="gl-leg"><span><i style="background:var(--lq)"></i><span data-i18n="glLegAvg"></span></span><span><i style="background:var(--link)"></i><span data-i18n="glLegMin"></span></span><span><i style="background:var(--bad)"></i><span data-i18n="glLegLow"></span></span><span><i style="background:var(--bad);border-radius:50%;width:8px;height:8px"></i><span data-i18n="glLegDrop"></span></span></div>
+        </div>
+        <div class="gl-tblwrap" style="margin-top:12px"><table class="gl-tbl" id="glTbl"></table></div>
+      </div>
+    </div>
+  </section>
+
   <footer><span id="footerTxt" data-i18n="footer"></span> · <a href="https://github.com/GyroGhost/step-response" target="_blank" rel="noopener">GitHub</a></footer>
 </div>
 
@@ -502,9 +581,26 @@ self.onmessage = (e) => {
       rFFTrack: "Gyro doesn't follow the stick on this axis. Check the PID values and that this was a real flight.",
       rGood: "Looks good, nothing to change on this axis.",
       tagline: "Free PID step response & log comparison for Betaflight blackbox logs. Runs in your browser — logs never leave your device.",
-      homeH: "Tools for tuning and setting up your quad", homeIntro: "Free Betaflight tools. Pick a tool below to open it.",
+      homeH: "Tools for tuning and setting up your quad", homeIntro: "Free FPV tools for Betaflight and EdgeTX. Pick a tool below to open it.",
       homeF1: "Free", homeF2: "Runs in your browser",
-      homeTools: "Tools", openTool: "Open", back: "All tools", taglineHome: "Free Betaflight tools that run in your browser.",
+      glDlH: "Download", glDlP: "An ExpressLRS link monitor widget for EdgeTX colour radios: live LQ / RSSI graph, a summary of every flight, and a flight log on the SD card.",
+      glDl: "Download GGLink", glInstH: "Install",
+      glI1: "Unzip the file and copy the <code>WIDGETS/GGLink</code> folder into <code>WIDGETS/</code> on the radio's SD card.",
+      glI2: "Long-press <code>TELE</code> (or the home button), then pick a screen and a widget zone.",
+      glI3: "Choose <b>GG Link</b> from the widget list. A big zone shows the graph and stats, a small one shows one line.",
+      glI4: "Tap the widget to open it fullscreen. With no link up, <code>ENTER</code> clears the graph.",
+      glOptH: "Options", glOpt1: "Seconds the link has to stay down before the flight counts as over (default 10). Anything shorter counts as a drop.",
+      glOpt2: "Save every flight of 5 s or longer to <code>/LOGS/GGLink.csv</code> (default on).",
+      glReqH: "Needs", glR1: "An EdgeTX radio with a colour screen (e.g. TX16S). Black and white screens aren't supported yet.", glR2: "ExpressLRS with telemetry on (Telem Ratio can't be Off).",
+      glReadH: "Flight log reader", glReadP: "Copy <code>/LOGS/GGLink.csv</code> from the radio's SD card and open it here to see all your flights. You can also drop the file on the page.",
+      glOpen: "Open GGLink.csv", glEmpty: "<b>No log open yet</b>Open GGLink.csv, or press Example to see how it works.",
+      glModel: "Model", glAll: "All models", glFlights: "Flights", glTotal: "Total time", glWorst: "Worst LQ", glDrops: "Drops", glWorstRssi: "Worst RSSI",
+      glLegAvg: "Avg LQ", glLegMin: "Min LQ", glLegLow: "Min LQ under 50%", glLegDrop: "Flight with drops",
+      glCols: ["#", "Date", "Time", "Model", "Length", "Min LQ", "Avg LQ", "Min RSSI", "Drops"],
+      glLoaded: (f, n) => "Loaded " + f + ": " + n + " flights", glBad: (f) => f + " doesn't look like a GGLink.csv file.", glExLoaded: "Example loaded: 8 made-up flights on two models.",
+      taglineLink: "ExpressLRS link monitor widget for EdgeTX radios, plus a reader for its flight log. The log reader runs in your browser.",
+      footerLink: "GGLink is a Lua widget for EdgeTX colour radios. RSSI uses the stronger of 1RSS / 2RSS on diversity receivers. A flight starts when telemetry shows up and ends when the link stays down longer than EndDelay.",
+      homeTools: "Tools", openTool: "Open", back: "All tools", taglineHome: "Free FPV tools for Betaflight and EdgeTX.",
       footerHome: "Made by GyroGhost. Open source under GPL-3.0.",
       open: "Open BBL logs", lang: "عربي", clear: "Clear all", cleared: "All logs cleared. Open new ones.",
       dropT: "Drop .BBL / .BFL files here", dropS: "Add several logs to overlay them — e.g. before and after a tune change.",
@@ -672,9 +768,26 @@ self.onmessage = (e) => {
       rFFTrack: "الجايرو لا يتبع عصا التحكم على هذا المحور. راجع قيم الـ PID وتأكد أن السجل لطيران حقيقي.",
       rGood: "ممتاز، لا يحتاج هذا المحور إلى تعديل.",
       tagline: "أداة مجانية تحلل سجلات الطيران (Blackbox) في Betaflight، وتعرض الـ Step Response وتقارن بين أكثر من سجل. تعمل داخل المتصفح، وملفاتك لا تغادر جهازك.",
-      homeH: "أدوات لضبط وتجهيز طائرتك", homeIntro: "أدوات مجانية لـ Betaflight. اختر أداة من القائمة لفتحها.",
+      homeH: "أدوات لضبط وتجهيز طائرتك", homeIntro: "أدوات FPV مجانية لـ Betaflight و EdgeTX. اختر أداة من القائمة لفتحها.",
       homeF1: "مجانية", homeF2: "تعمل داخل المتصفح",
-      homeTools: "الأدوات", openTool: "افتح", back: "كل الأدوات", taglineHome: "أدوات Betaflight مجانية تعمل داخل المتصفح.",
+      glDlH: "التحميل", glDlP: "Widget لمراقبة إشارة ExpressLRS على أجهزة EdgeTX ذات الشاشة الملونة: رسم مباشر لجودة الإشارة وقوة الإشارة، وملخص لكل رحلة طيران، وسجل للرحلات على بطاقة الذاكرة.",
+      glDl: "حمّل GGLink", glInstH: "التركيب",
+      glI1: "فك الضغط عن الملف، وانسخ مجلد <code>WIDGETS/GGLink</code> إلى مجلد <code>WIDGETS/</code> في بطاقة الذاكرة بالريموت.",
+      glI2: "اضغط مطولاً على زر <code>TELE</code> (أو زر الشاشة الرئيسية)، ثم اختر شاشة ومكاناً للـ Widget.",
+      glI3: "اختر <b>GG Link</b> من قائمة الـ Widgets. المكان الكبير يعرض الرسم والأرقام، والمكان الصغير يعرض سطراً واحداً.",
+      glI4: "اضغط على الـ Widget لفتحه بملء الشاشة. عندما لا توجد إشارة، زر <code>ENTER</code> يمسح الرسم.",
+      glOptH: "الإعدادات", glOpt1: "عدد الثواني التي يجب أن تبقى فيها الإشارة مقطوعة حتى تُعتبر الرحلة منتهية (الافتراضي 10). الانقطاع الأقصر من ذلك يُحسب انقطاعاً.",
+      glOpt2: "حفظ كل رحلة مدتها 5 ثوانٍ أو أكثر في الملف <code>/LOGS/GGLink.csv</code> (مفعّل افتراضياً).",
+      glReqH: "المتطلبات", glR1: "ريموت EdgeTX بشاشة ملونة (مثل TX16S). الشاشات الأبيض والأسود غير مدعومة حالياً.", glR2: "ExpressLRS مع تفعيل الـ Telemetry (لا يمكن أن يكون Telem Ratio على Off).",
+      glReadH: "قارئ سجل الرحلات", glReadP: "انسخ الملف <code>/LOGS/GGLink.csv</code> من بطاقة الذاكرة بالريموت وافتحه هنا لتشاهد كل رحلاتك. يمكنك أيضاً سحب الملف إلى الصفحة.",
+      glOpen: "افتح GGLink.csv", glEmpty: "<b>لم يتم فتح سجل بعد</b>افتح ملف GGLink.csv، أو اضغط على المثال لترى طريقة العمل.",
+      glModel: "الطائرة", glAll: "كل الطائرات", glFlights: "الرحلات", glTotal: "مجموع الوقت", glWorst: "أقل جودة إشارة", glDrops: "الانقطاعات", glWorstRssi: "أضعف قوة إشارة",
+      glLegAvg: "متوسط جودة الإشارة", glLegMin: "أقل جودة إشارة", glLegLow: "جودة الإشارة تحت 50%", glLegDrop: "رحلة فيها انقطاع",
+      glCols: ["#", "التاريخ", "الساعة", "الطائرة", "المدة", "أقل جودة إشارة", "متوسط جودة الإشارة", "أضعف قوة إشارة", "الانقطاعات"],
+      glLoaded: (f, n) => "تم فتح " + f + ": عدد الرحلات " + n, glBad: (f) => "الملف " + f + " لا يبدو أنه ملف GGLink.csv.", glExLoaded: "تم تحميل المثال: 8 رحلات تجريبية على طائرتين.",
+      taglineLink: "Widget لمراقبة إشارة ExpressLRS على أجهزة EdgeTX، مع قارئ لسجل الرحلات. القارئ يعمل داخل المتصفح.",
+      footerLink: "GGLink هو Widget مكتوب بلغة Lua لأجهزة EdgeTX ذات الشاشة الملونة. قوة الإشارة هي الأقوى بين 1RSS و 2RSS في المستقبلات ذات الهوائيين. تبدأ الرحلة عند ظهور الـ Telemetry، وتنتهي عندما تبقى الإشارة مقطوعة أطول من EndDelay.",
+      homeTools: "الأدوات", openTool: "افتح", back: "كل الأدوات", taglineHome: "أدوات FPV مجانية لـ Betaflight و EdgeTX.",
       footerHome: "من تطوير GyroGhost. مفتوحة المصدر برخصة GPL-3.0.",
       open: "افتح ملفات BBL", lang: "English", clear: "مسح الكل", cleared: "تم مسح كل السجلات، افتح سجلات جديدة.",
       dropT: "اسحب ملفات BBL أو BFL إلى هنا", dropS: "أضف أكثر من سجل للمقارنة بينها، مثلاً قبل تعديل الـ PID وبعده.",
@@ -835,7 +948,7 @@ self.onmessage = (e) => {
     document.querySelectorAll("[data-i18n]").forEach((el) => { el.textContent = t(el.dataset.i18n); });
     document.querySelectorAll("[data-i18n-html]").forEach((el) => { el.innerHTML = t(el.dataset.i18nHtml); });
     const b = document.getElementById("langBtn"); b.textContent = t("lang"); b.lang = lang === "ar" ? "en" : "ar";
-    if (lang === "ar") w.querySelectorAll(".note, .howto div, .example-banner, footer > span, .drop small, .ck-how, .ck-preset").forEach(markLatin);
+    if (lang === "ar") w.querySelectorAll(".note, .howto div, .example-banner, footer > span, .drop small, .ck-how, .ck-preset, .gl-card p, .gl-card li, .gl-card dd").forEach(markLatin);
   }
   // Arabic explanations: colour every English term red and isolate it, so mixed RTL/LTR text stays in order
   const LATIN = /(?:\d+(?:\.\d+)?)?[A-Za-z][A-Za-z0-9_]*(?:[-/+.][A-Za-z0-9_]+)*(?:\s+[A-Za-z][A-Za-z0-9_]*(?:[-/+.][A-Za-z0-9_]+)*)*/g;
@@ -1589,6 +1702,103 @@ self.onmessage = (e) => {
   $("ckText").addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); runCheck(); } });
   $("ckText").addEventListener("paste", () => setTimeout(runCheck, 0));
 
+  // ---------- GG Link: flight log reader (/LOGS/GGLink.csv) ----------
+  const gl = { rows: null, model: "", name: "" };
+  const GL_EXAMPLE = [
+    "date,time,model,duration_s,min_lq,avg_lq,min_rssi,drops",
+    "2026-12-12,16:02:11,Apex5,212,96,100,-71,0", "2026-12-12,16:14:40,Apex5,198,88,99,-78,0",
+    "2026-12-12,16:31:05,Apex5,240,41,94,-101,2", "2026-12-13,07:45:20,Whoop,175,72,97,-84,0",
+    "2026-12-13,07:52:02,Whoop,163,58,95,-92,0", "2026-12-13,08:10:33,Apex5,226,63,96,-95,1",
+    "2026-12-19,17:20:51,Apex5,231,100,100,-66,0", "2026-12-19,17:33:12,Apex5,205,92,99,-74,0",
+  ].join("\n");
+  function glParse(txt) {
+    const lines = txt.replace(/\r/g, "").split("\n").filter((l) => l.trim());
+    if (!lines.length || !/^date,time,model,duration_s,min_lq,avg_lq,min_rssi,drops/i.test(lines[0].trim())) return null;
+    const num = (v) => (v === "" || v == null || isNaN(+v) ? null : +v);
+    return lines.slice(1).map((l) => {
+      const c = l.split(",");
+      if (c.length < 8) return null;
+      const n = c.length;   // model names can't hold commas (the widget swaps them), but be safe
+      return { date: c[0], time: c[1], model: c.slice(2, n - 5).join(","), dur: num(c[n - 5]) || 0,
+               minLQ: num(c[n - 4]), avgLQ: num(c[n - 3]), minRSSI: num(c[n - 2]), drops: num(c[n - 1]) || 0 };
+    }).filter(Boolean);
+  }
+  const glSetStatus = (m, err) => { const el = $("glStatus"); el.textContent = m || ""; el.classList.toggle("err", !!err); };
+  function glLoad(txt, name) {
+    const rows = glParse(txt);
+    if (!rows) { glSetStatus(t("glBad", name), true); return false; }
+    gl.rows = rows; gl.model = ""; gl.name = name; renderLink(); return true;
+  }
+  function glReadFile(f) {
+    f.text().then((s) => { if (glLoad(s, f.name)) glSetStatus(t("glLoaded", f.name, gl.rows.length)); })
+      .catch(() => glSetStatus(t("cantRead", f.name), true));
+  }
+  const glRows = () => (gl.rows || []).filter((r) => !gl.model || r.model === gl.model);
+  function renderLink() {
+    const has = !!(gl.rows && gl.rows.length);
+    $("glEmpty").hidden = has; $("glBody").hidden = !has;
+    if (!has) return;
+    const sel = $("glModelSel"), models = [...new Set(gl.rows.map((r) => r.model))];
+    sel.innerHTML = "";
+    [["", t("glAll")], ...models.map((m) => [m, m])].forEach(([v, l]) => { const o = document.createElement("option"); o.value = v; o.textContent = l; sel.appendChild(o); });
+    sel.value = gl.model;
+    const rows = glRows();
+    const tot = rows.reduce((a, r) => a + r.dur, 0), drops = rows.reduce((a, r) => a + r.drops, 0);
+    const lqs = rows.map((r) => r.minLQ).filter((v) => v != null), rs = rows.map((r) => r.minRSSI).filter((v) => v != null);
+    const worst = lqs.length ? Math.min(...lqs) : null, worstR = rs.length ? Math.min(...rs) : null;
+    const fmtT = (s) => { s = Math.round(s); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(x).padStart(2, "0"); };
+    const pill = (v, k, bad) => '<span class="pill' + (bad ? " bad" : "") + '"><b></b><span></span></span>';
+    const sum = $("glSum"); sum.innerHTML = "";
+    [[rows.length, "glFlights"], [fmtT(tot), "glTotal"], [worst == null ? "--" : worst + "%", "glWorst", worst != null && worst < 50],
+     [drops, "glDrops", drops > 0], [worstR == null ? "--" : worstR + " dBm", "glWorstRssi"]].forEach(([v, k, bad]) => {
+      sum.insertAdjacentHTML("beforeend", pill(v, k, bad));
+      const p = sum.lastElementChild; p.querySelector("b").textContent = v; p.querySelector("span").textContent = t(k);
+    });
+    const tbl = $("glTbl"); tbl.innerHTML = "";
+    const hr = tbl.createTHead().insertRow();
+    t("glCols").forEach((c) => { const th = document.createElement("th"); th.textContent = c; hr.appendChild(th); });
+    const body = tbl.createTBody();
+    rows.forEach((r, i) => {
+      const tr = body.insertRow();
+      [[i + 1], [r.date], [r.time], [r.model], [fmtT(r.dur)], [r.minLQ == null ? "--" : r.minLQ + "%", r.minLQ != null && r.minLQ < 50],
+       [r.avgLQ == null ? "--" : r.avgLQ + "%"], [r.minRSSI == null ? "--" : r.minRSSI + " dBm"], [r.drops, r.drops > 0]].forEach(([v, bad]) => {
+        const td = tr.insertCell(); td.textContent = v; if (bad) td.className = "bad";
+      });
+    });
+    drawLink();
+  }
+  function drawLink() {
+    const cv = $("glCanvas"); if (!cv || $("glBody").hidden) return;
+    const rows = glRows(), dpr = window.devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight;
+    if (!W) return;
+    cv.width = W * dpr; cv.height = H * dpr;
+    const c = cv.getContext("2d"); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
+    const cs = getComputedStyle(document.documentElement), col = (n) => cs.getPropertyValue(n).trim();
+    const L = 38, R = 8, T = 10, B = 24, pw = W - L - R, ph = H - T - B;
+    c.font = "11px " + col("--f-mono"); c.textBaseline = "middle"; c.textAlign = "right";
+    [0, 25, 50, 75, 100].forEach((v) => {
+      const y = T + ph - v / 100 * ph;
+      c.strokeStyle = col("--grid"); c.lineWidth = 1; c.beginPath(); c.moveTo(L, Math.round(y) + .5); c.lineTo(W - R, Math.round(y) + .5); c.stroke();
+      c.fillStyle = col("--muted"); c.fillText(v + "%", L - 6, y);
+    });
+    const n = rows.length; if (!n) return;
+    const slot = pw / n, bw = Math.max(3, Math.min(22, slot * .32));
+    c.textAlign = "center"; c.textBaseline = "top";
+    rows.forEach((r, i) => {
+      const cx = L + slot * (i + .5);
+      const bar = (v, x, fill) => { if (v == null) return; const h = v / 100 * ph; c.fillStyle = fill; c.fillRect(x, T + ph - h, bw, h); };
+      bar(r.avgLQ, cx - bw - 1, col("--lq"));
+      bar(r.minLQ, cx + 1, r.minLQ != null && r.minLQ < 50 ? col("--bad") : col("--link"));
+      if (r.drops > 0) { c.fillStyle = col("--bad"); c.beginPath(); c.arc(cx, T + 4, 3.5, 0, Math.PI * 2); c.fill(); }
+      if (n <= 40 || i % Math.ceil(n / 40) === 0) { c.fillStyle = col("--muted"); c.fillText(String(i + 1), cx, T + ph + 6); }
+    });
+  }
+  $("glOpen").onclick = () => $("glFile").click();
+  $("glFile").onchange = (e) => { if (e.target.files[0]) glReadFile(e.target.files[0]); e.target.value = ""; };
+  $("glEx").onclick = () => { glLoad(GL_EXAMPLE, "example"); glSetStatus(t("glExLoaded")); };
+  $("glClear").onclick = () => { gl.rows = null; glSetStatus(""); renderLink(); };
+  $("glModelSel").onchange = (e) => { gl.model = e.target.value; renderLink(); };
+
   // ---------- home page + tools ----------
   // To add a tool: add one entry here (in the order it should appear) and its view.
   const TOOLS = [
@@ -1601,6 +1811,10 @@ self.onmessage = (e) => {
     { tab: "check", hash: "setup-check", name: "Setup Check", color: "var(--check)", needs: "diff all",
       desc: "Paste your diff all and catch setup mistakes before the first flight.",
       ar: "الصق ناتج diff all من Betaflight، وتكشف لك الأداة أخطاء الإعداد الشائعة قبل أول طيران.", tagline: "taglineCheck", footer: "footerCheck" },
+    { tab: "link", hash: "gglink", name: "GG Link", color: "var(--link)", needs: "EdgeTX · ExpressLRS",
+      desc: "A link monitor widget for your radio: live LQ / RSSI, flight summary and a flight log you can read here.",
+      ar: "Widget للريموت يراقب إشارة ExpressLRS: رسم مباشر لجودة الإشارة وقوة الإشارة، وملخص لكل رحلة، وسجل للرحلات يمكنك قراءته هنا.",
+      tagline: "taglineLink", footer: "footerLink" },
   ];
   function renderToolList() {
     const nav = $("toolList"); nav.textContent = "";
@@ -1623,12 +1837,12 @@ self.onmessage = (e) => {
   function setTab(tab) {
     const tool = TOOLS.find((x) => x.tab === tab);
     state.tab = tool ? tool.tab : "home";
-    const home = state.tab === "home", noise = state.tab === "noise", check = state.tab === "check";
+    const home = state.tab === "home", noise = state.tab === "noise", check = state.tab === "check", link = state.tab === "link";
     $("homeView").hidden = !home;
     $("stepView").hidden = state.tab !== "step"; $("noiseView").hidden = !noise;
-    $("bench").hidden = home || check; $("checkView").hidden = !check;
-    $("openBtn").hidden = home || check; $("backBtn").hidden = home;
-    ["home", "step", "noise", "check"].forEach((k) => $("wrap").classList.toggle("tab-" + k, state.tab === k));
+    $("bench").hidden = home || check || link; $("checkView").hidden = !check; $("linkView").hidden = !link;
+    $("openBtn").hidden = home || check || link; $("backBtn").hidden = home;
+    ["home", "step", "noise", "check", "link"].forEach((k) => $("wrap").classList.toggle("tab-" + k, state.tab === k));
     $("toolName").textContent = tool ? tool.name : "";
     $("tagline").dataset.i18n = tool ? tool.tagline : "taglineHome";
     $("footerTxt").dataset.i18n = tool ? tool.footer : "footerHome";
@@ -1644,6 +1858,7 @@ self.onmessage = (e) => {
     if (state.tab === "home") { renderToolList(); applyLang(); return; }
     applyLang();
     if (state.tab === "check") { renderCheck(); return; }
+    if (state.tab === "link") { renderLink(); return; }
     renderRack();
     if (state.tab === "noise") renderNoise(); else { renderTables(); drawAll(); }
   }
@@ -1676,10 +1891,11 @@ self.onmessage = (e) => {
   document.addEventListener("drop", (e) => {
     const files = e.dataTransfer && e.dataTransfer.files;
     if (state.tab === "check") { $("ckText").classList.remove("over"); if (files && files[0]) ckReadFile(files[0]); return; }
+    if (state.tab === "link") { if (files && files[0]) glReadFile(files[0]); return; }
     if (state.tab === "home") { if (!files || !files.length) return; location.hash = "#step-response"; }
     addFiles(files);
   });
-  window.addEventListener("resize", () => { if (state.tab === "noise") drawNoise(); else if (state.tab === "step") drawAll(); });
+  window.addEventListener("resize", () => { if (state.tab === "noise") drawNoise(); else if (state.tab === "step") drawAll(); else if (state.tab === "link") drawLink(); });
   try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", drawAll); } catch (e) {}
   new MutationObserver(drawAll).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => (state.tab === "noise" ? drawNoise() : drawAll()));
